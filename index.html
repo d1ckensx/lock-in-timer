@@ -1,0 +1,4213 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lock In" />
+  <title>Lock In Timer</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Chakra+Petch:wght@700&family=Cinzel:wght@700;800&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&family=Outfit:wght@700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #09090b;
+      --surface: #111113;
+      --surface-2: #18181b;
+      --surface-3: #222226;
+      --border: rgba(255, 255, 255, 0.06);
+      --border-strong: rgba(255, 255, 255, 0.12);
+      --text: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #8b5cf6;
+      --accent-soft: #a78bfa;
+      --accent-bg: rgba(139, 92, 246, 0.12);
+      --accent-border: rgba(167, 139, 250, 0.28);
+      --green: #34d399;
+      --amber: #fbbf24;
+      --blue: #38bdf8;
+      --danger: #f87171;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --timer-font: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.22); }
+
+    .ui-icon {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .ui-icon.sm { width: 13px; height: 13px; }
+    .ui-icon.xs { width: 11px; height: 11px; }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      min-height: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 20px 24px 104px;
+      position: relative;
+      gap: 20px;
+    }
+    @media (max-width: 640px) {
+      .app-shell { padding: 14px 14px 110px; gap: 16px; }
+    }
+
+    body.mode-timer-active { overflow: hidden; }
+    body.mode-timer-active .app-shell {
+      height: 100%;
+      justify-content: space-between;
+    }
+
+    /* ==================== 1. TOP BAR ==================== */
+    .top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      color: var(--text);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-icon::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      background: var(--accent-soft);
+      border-radius: 50%;
+    }
+
+    .pill-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: border-color 0.16s, color 0.16s, background 0.16s;
+    }
+    .pill-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .sync-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+    .sync-dot.online { background: var(--green); }
+    .sync-dot.syncing { background: var(--amber); }
+
+    /* ==================== 2. VIEWS & TRANSITIONS ==================== */
+    .views-stage {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .view-section {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 0;
+      overflow: hidden;
+      visibility: hidden;
+      transform: translateY(8px);
+      transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .view-section.active {
+      opacity: 1;
+      pointer-events: auto;
+      position: relative;
+      height: auto;
+      overflow: visible;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    /* ==================== 3. BOTTOM GLASS DOCK & MINI TIMER ==================== */
+    .bottom-dock-wrap {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(0);
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+    body.pure-focus .bottom-dock-wrap {
+      transform: translateX(-50%) translateY(90px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .bottom-dock {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 4px;
+      background: rgba(17, 17, 19, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      border-radius: 999px;
+    }
+    .dock-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.16s, color 0.16s;
+      white-space: nowrap;
+    }
+    .dock-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+    .dock-btn.active {
+      background: var(--text);
+      color: #09090b;
+      font-weight: 600;
+    }
+
+    .mini-timer-capsule {
+      display: none;
+      align-items: center;
+      gap: 9px;
+      padding: 5px 7px 5px 13px;
+      background: rgba(17, 17, 19, 0.9);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .mini-timer-capsule.visible { display: inline-flex; }
+    .mini-timer-capsule:hover { transform: translateY(-1px); border-color: rgba(255, 255, 255, 0.24); }
+    .mini-timer-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+    }
+    .mini-timer-dot.pulsing { animation: miniPulse 1.4s infinite ease-in-out; }
+    @keyframes miniPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+    .mini-timer-time {
+      font-family: var(--timer-font);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .mini-timer-toggle {
+      background: var(--surface-3);
+      border: none;
+      color: var(--text);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .mini-timer-toggle:hover { background: var(--accent); }
+
+    @media (max-width: 640px) {
+      .bottom-dock-wrap { flex-direction: column-reverse; bottom: 12px; gap: 8px; }
+      .dock-btn { padding: 7px 12px; font-size: 12px; gap: 5px; }
+    }
+
+    /* ==================== 4. BUTTONS & INPUTS ==================== */
+    .btn-primary {
+      background: var(--text);
+      color: #09090b;
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.15s, transform 0.12s;
+      white-space: nowrap;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-sm {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+      white-space: nowrap;
+    }
+    .btn-sm:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover {
+      background: var(--surface-3);
+      color: var(--text);
+    }
+    .icon-btn.danger:hover { color: var(--danger); background: rgba(248, 113, 113, 0.1); }
+    .icon-btn.accent:hover { color: var(--accent-soft); background: var(--accent-bg); }
+
+    .input, select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .input::placeholder { color: var(--text-muted); }
+    .input:focus, select:focus {
+      border-color: var(--border-strong);
+      background: #0c0c0f;
+    }
+
+    /* ==================== 5. BIG GOAL COUNTDOWN CARDS ==================== */
+    .goals-hero-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 12px;
+      width: 100%;
+      margin-bottom: 18px;
+      align-items: stretch;
+    }
+    @media (max-width: 480px) {
+      .goals-hero-grid { grid-template-columns: 1fr; }
+    }
+
+    .goal-hero-card {
+      width: 100%;
+      height: 100%;
+      background: var(--surface);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+      flex-wrap: wrap;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, border-color 0.16s;
+    }
+    .goal-hero-card:hover { border-color: rgba(167, 139, 250, 0.5); }
+    .goal-hero-card.entering { animation: cardFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .goal-hero-card.exiting {
+      opacity: 0 !important;
+      transform: translateY(-8px) scale(0.97) !important;
+      pointer-events: none;
+    }
+    @keyframes cardFadeIn {
+      0% { opacity: 0; transform: translateY(8px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .goal-hero-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      flex: 1;
+      min-width: 180px;
+    }
+    .goal-tag-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .goal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--accent-bg);
+      color: var(--accent-soft);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .goal-target-date { font-size: 12px; color: var(--text-muted); }
+    .goal-hero-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.015em;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .goal-hero-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .day-counter-hero {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      min-width: 104px;
+      padding: 12px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .day-counter-num {
+      font-family: var(--timer-font);
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+    .day-counter-label {
+      font-size: 11px;
+      color: var(--accent-soft);
+      margin-top: 5px;
+      font-weight: 600;
+    }
+
+    /* ==================== 6. CALENDAR & SCHEDULE GRID ==================== */
+    .home-planner-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 1fr;
+      gap: 18px;
+      width: 100%;
+      align-items: start;
+    }
+    @media (max-width: 860px) { .home-planner-grid { grid-template-columns: 1fr; } }
+
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cal-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+
+    .cal-weekdays, .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+    .cal-weekdays div {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding-bottom: 8px;
+      font-weight: 500;
+    }
+    .cal-day {
+      aspect-ratio: 1;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      padding: 7px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: background 0.14s, border-color 0.14s, color 0.14s;
+    }
+    .cal-day:hover:not(.other-month) {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .cal-day.today {
+      border-color: var(--accent-border);
+      background: var(--accent-bg);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .cal-day.has-big-goal {
+      background: rgba(139, 92, 246, 0.08);
+    }
+    .cal-day.selected {
+      background: var(--text);
+      border-color: var(--text);
+      color: #09090b;
+      font-weight: 700;
+    }
+    .cal-day.selected .goal-star { color: #7c3aed; }
+    .cal-day.other-month { opacity: 0.18; pointer-events: none; }
+    .day-top-row { display: flex; justify-content: space-between; align-items: center; }
+    .goal-star { color: var(--accent-soft); display: inline-flex; }
+    .day-dots { display: flex; gap: 3px; flex-wrap: wrap; }
+    .day-dot { width: 4.5px; height: 4.5px; border-radius: 50%; }
+
+    /* Clean Task Composer */
+    .task-form-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      margin-bottom: 14px;
+      transition: border-color 0.18s;
+    }
+    .task-form-box.goal-mode {
+      border-color: var(--accent-border);
+    }
+    .composer-main-row {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+    .composer-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .cat-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .cat-pill {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.14s;
+      white-space: nowrap;
+    }
+    .cat-pill:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+    .cat-pill.active {
+      color: var(--text);
+      background: var(--bg);
+      border-color: var(--border-strong);
+      font-weight: 600;
+    }
+    .cat-pill-dot {
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      background: var(--pill-color, var(--accent-soft));
+      flex-shrink: 0;
+    }
+
+    .task-extra-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .task-extra-drawer.open { display: flex; }
+
+    .quick-date-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .quick-date-chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s;
+    }
+    .quick-date-chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .quick-date-input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .repeat-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .repeat-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s;
+    }
+    .repeat-pill:hover { color: var(--text); }
+    .repeat-pill.active {
+      background: var(--surface-3);
+      border-color: var(--border-strong);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .custom-days-picker {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .custom-days-picker.open { display: flex; }
+    .weekday-toggle {
+      flex: 1;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s;
+    }
+    .weekday-toggle.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: #09090b;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+    .task-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: transparent;
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      border-radius: 11px;
+      gap: 8px;
+      transition: background 0.14s, border-color 0.14s;
+    }
+    .task-item:hover { background: var(--surface-2); border-color: var(--border-strong); }
+    .task-item.is-big-goal {
+      border-color: var(--accent-border);
+      background: rgba(139, 92, 246, 0.05);
+    }
+    .task-item.done { opacity: 0.45; }
+    .task-item.done .task-title { text-decoration: line-through; color: var(--text-muted); }
+
+    /* ==================== 7. BACKLOG SECTION ==================== */
+    .backlog-panel {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .backlog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .backlog-title-wrap { display: flex; align-items: center; gap: 9px; }
+    .count-badge {
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .backlog-form-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+    }
+    .backlog-cat-dots { display: inline-flex; align-items: center; gap: 5px; }
+    .backlog-cat-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid transparent;
+      background: var(--bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s, border-color 0.14s;
+    }
+    .backlog-cat-btn span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--dot-color);
+    }
+    .backlog-cat-btn.active { border-color: var(--dot-color); }
+
+    .backlog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 480px) { .backlog-grid { grid-template-columns: 1fr; } }
+    .backlog-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: transparent;
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      border-radius: 11px;
+      gap: 8px;
+      transition: background 0.14s, border-color 0.14s, opacity 0.14s;
+    }
+    .backlog-item:hover { background: var(--surface-2); border-color: var(--border-strong); }
+    .backlog-item.done { opacity: 0.45; }
+    .backlog-item.done .backlog-item-title { text-decoration: line-through; color: var(--text-muted); }
+
+    /* ==================== 8. TIMELINE VIEW (CLEANED UP) ==================== */
+    .daily-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .daily-date-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .daily-date-label {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      padding: 0 6px;
+      letter-spacing: -0.015em;
+    }
+    .daily-actions-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    /* Overflow Dropdown Menu */
+    .more-menu-wrap { position: relative; }
+    .more-menu-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 210px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 5px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .more-menu-dropdown.open { display: flex; }
+    .menu-item-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background 0.14s, color 0.14s;
+    }
+    .menu-item-btn:hover { background: var(--surface-3); color: var(--text); }
+    .menu-divider { height: 1px; background: var(--border); margin: 4px 6px; }
+
+    /* Compact Inline Summary Strip */
+    .daily-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 16px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+    .summary-metrics {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .summary-metric { display: inline-flex; align-items: baseline; gap: 6px; }
+    .summary-metric strong { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .summary-sep { width: 1px; height: 12px; background: var(--border-strong); }
+
+    .timeline-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .timeline-col-headers {
+      display: grid;
+      grid-template-columns: 58px 1fr 1fr;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .timeline-col-headers > div {
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .timeline-col-headers > div:nth-child(2),
+    .timeline-col-headers > div:nth-child(3) {
+      border-left: 1px solid var(--border);
+    }
+    .timeline-scroll {
+      position: relative;
+      height: calc(100vh - 280px);
+      min-height: 450px;
+      max-height: 700px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: var(--bg);
+    }
+    .timeline-canvas {
+      position: relative;
+      display: grid;
+      grid-template-columns: 58px 1fr 1fr;
+      width: 100%;
+    }
+    .timeline-gutter {
+      position: relative;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+    }
+    .timeline-hour-label {
+      position: absolute;
+      left: 0;
+      right: 8px;
+      text-align: right;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      transform: translateY(-50%);
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+    .timeline-col {
+      position: relative;
+      border-right: 1px solid var(--border);
+      cursor: crosshair;
+    }
+    .timeline-col.actual-col {
+      border-right: none;
+      background: rgba(255, 255, 255, 0.008);
+      cursor: default;
+    }
+    .timeline-hour-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.05);
+      pointer-events: none;
+    }
+    .timeline-half-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.025);
+      pointer-events: none;
+    }
+
+    .timeline-now-line {
+      position: absolute;
+      left: 58px;
+      right: 0;
+      height: 1.5px;
+      background: var(--danger);
+      z-index: 12;
+      pointer-events: none;
+    }
+    .timeline-now-badge {
+      position: absolute;
+      left: 5px;
+      transform: translateY(-50%);
+      background: var(--danger);
+      color: #09090b;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 5px;
+      z-index: 13;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+
+    .tl-block {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      border-radius: 9px;
+      padding: 5px 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--blk-color, var(--accent-soft));
+      overflow: hidden;
+      cursor: pointer;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 2px;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .tl-block:hover {
+      z-index: 9;
+      background: var(--surface-3);
+      border-color: var(--border-strong);
+    }
+    .tl-block.actual {
+      background: rgba(139, 92, 246, 0.11);
+      border-color: var(--accent-border);
+      border-left: 3px solid var(--blk-color, var(--accent-soft));
+    }
+    .tl-block.live-actual {
+      border: 1px dashed var(--green);
+      border-left: 3px solid var(--green);
+      background: rgba(52, 211, 153, 0.09);
+    }
+    .tl-block-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .tl-block-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tl-block-time {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tl-block-play {
+      background: var(--surface-3);
+      border: none;
+      color: var(--text);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .tl-block-play:hover { background: var(--text); color: #09090b; }
+    .tl-block.compact {
+      flex-direction: row;
+      align-items: center;
+      padding: 2px 8px;
+    }
+
+    .tpl-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      flex-wrap: wrap;
+    }
+    .tpl-card:hover { border-color: var(--border-strong); }
+
+    /* ==================== 9. FOCUS TIMER VIEW ==================== */
+    .timer-view-wrap {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      flex: 1;
+      width: 100%;
+      padding-bottom: 6px;
+    }
+
+    .mode-switcher {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      margin-top: 4px;
+    }
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s;
+      font-family: inherit;
+    }
+    .mode-btn:hover { color: var(--text); }
+    .mode-btn.active {
+      background: var(--surface-3);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .center-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      width: 100%;
+    }
+
+    .timer-digits {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--timer-font);
+      font-size: clamp(70px, 18vw, 232px);
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1, "zero" 1;
+      color: var(--text);
+      cursor: pointer;
+      transform: translateZ(0);
+      backface-visibility: hidden;
+    }
+
+    .digit-cell {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 0.63em;
+      text-align: center;
+      position: relative;
+      will-change: contents, opacity;
+    }
+    #d0 { width: auto; min-width: 0.63em; }
+    .colon-cell {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 0.28em;
+      text-align: center;
+      transform: translateY(-0.04em);
+      opacity: 0.88;
+    }
+
+    @keyframes smoothTick {
+      0% { opacity: 0.55; filter: blur(0.6px); }
+      100% { opacity: 1; filter: blur(0px); }
+    }
+    .digit-cell.smooth-change {
+      animation: smoothTick 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    body[data-font="chakra"] .digit-cell { width: 0.64em; }
+    body[data-font="bebas"] .digit-cell { width: 0.48em; letter-spacing: 0.02em; }
+    body[data-font="syne"] .digit-cell { width: 0.72em; font-size: 0.92em; }
+    body[data-font="outfit"] .digit-cell { width: 0.62em; }
+    body[data-font="cinzel"] .digit-cell { width: 0.66em; font-size: 0.94em; }
+
+    .aux-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 20px;
+      gap: 12px;
+    }
+    .status-text { font-size: 14px; color: var(--text-secondary); }
+    .pomo-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .pomo-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--surface-3); }
+    .pomo-dot.active { background: var(--text); }
+    .pomo-dot.done { background: var(--accent-soft); }
+
+    .bottom-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      z-index: 10;
+    }
+    .start-btn {
+      width: 240px;
+      height: 46px;
+      border-radius: 999px;
+      border: none;
+      background: var(--text);
+      color: #09090b;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.12s ease, opacity 0.18s;
+    }
+    .start-btn:hover { opacity: 0.9; }
+    .start-btn:active { transform: scale(0.97); }
+    .start-btn.running {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+
+    .sub-nav {
+      display: flex;
+      gap: 22px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .sub-nav button {
+      background: none;
+      border: none;
+      color: inherit;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+    .sub-nav button:hover { color: var(--text); }
+
+    /* PURE FOCUS MODE */
+    body.pure-focus .top-bar,
+    body.pure-focus .mode-switcher,
+    body.pure-focus .aux-section,
+    body.pure-focus .bottom-bar {
+      display: none !important;
+    }
+    body.pure-focus.hide-cursor,
+    body.pure-focus.hide-cursor * { cursor: none !important; }
+
+    .focus-exit-btn {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-size: 12px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 50;
+    }
+    body.pure-focus:not(.hide-cursor) .focus-exit-btn {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* ==================== 10. FULLSCREEN COUNTDOWN & TOAST ==================== */
+    .goal-fullscreen-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #14121d 0%, #08080a 72%);
+      z-index: 150;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: scale(0.98);
+      transition: opacity 0.28s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s;
+    }
+    .goal-fullscreen-overlay.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+    .fs-tag {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-soft);
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .fs-title {
+      font-size: clamp(28px, 5vw, 52px);
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      max-width: 860px;
+    }
+    .fs-date { font-size: 15px; color: var(--text-secondary); margin-bottom: 34px; }
+
+    .fs-day-monolith {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 28px;
+      padding: 36px 72px;
+      margin-bottom: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 260px;
+    }
+    .fs-cd-num {
+      font-family: var(--timer-font);
+      font-size: clamp(72px, 13vw, 144px);
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+    }
+    .fs-cd-label {
+      font-size: 15px;
+      color: var(--accent-soft);
+      margin-top: 14px;
+      font-weight: 600;
+    }
+
+    .app-toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      padding: 12px 22px;
+      border-radius: 14px;
+      text-align: center;
+      z-index: 220;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .app-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .app-toast-title { color: var(--text); font-size: 13.5px; font-weight: 700; }
+    .app-toast-sub { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+
+    /* ==================== 11. MODALS & STATS UI ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 120;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 580px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 24px;
+      color: var(--text);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+    .modal-card.wide { max-width: 900px; }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-header h3 { font-size: 17px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; letter-spacing: -0.01em; }
+    .close-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .close-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface-3); }
+
+    .section-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .font-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+    @media (max-width: 520px) { .font-grid { grid-template-columns: repeat(2, 1fr); } }
+    .font-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .font-card:hover { border-color: var(--border-strong); }
+    .font-card.active { border-color: var(--text); background: var(--surface-3); }
+    .font-sample { font-size: 20px; font-weight: 800; margin-bottom: 4px; color: var(--text); }
+    .font-name { font-size: 11px; color: var(--text-secondary); }
+
+    .preset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
+    .preset-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .preset-chip:hover { border-color: var(--border-strong); color: var(--text); background: var(--surface-3); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+    .field-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field-box span { font-size: 11px; color: var(--text-secondary); }
+    .field-box input {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+      outline: none;
+      width: 100%;
+      font-family: inherit;
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .toggle-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
+
+    /* Refined Monthly Stats UI */
+    .stats-month-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .stats-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 640px) { .stats-kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.18s;
+    }
+    .kpi-card:hover { border-color: var(--border-strong); }
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .kpi-label { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+    .kpi-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .kpi-val-row {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+    .kpi-num {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .kpi-unit {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .chart-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 16px 12px;
+    }
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chart-tooltip { font-size: 12px; color: var(--accent-soft); font-weight: 600; }
+
+    /* Monthly Heatmap Squares */
+    .heatmap-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+    .heatmap-cell {
+      aspect-ratio: 1.35;
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, filter 0.14s ease;
+    }
+    .heatmap-cell:hover,
+    .heatmap-cell.active {
+      transform: translateY(-2px);
+      border-color: var(--text);
+    }
+    .heatmap-cell.empty {
+      background: transparent;
+      border-color: transparent;
+      pointer-events: none;
+    }
+    .heatmap-cell.lvl-0 { background: #141418; border-color: rgba(255, 255, 255, 0.05); }
+    .heatmap-cell.lvl-1 { background: rgba(139, 92, 246, 0.22); border-color: rgba(167, 139, 250, 0.28); }
+    .heatmap-cell.lvl-2 { background: rgba(139, 92, 246, 0.44); border-color: rgba(167, 139, 250, 0.45); }
+    .heatmap-cell.lvl-3 { background: rgba(139, 92, 246, 0.72); border-color: rgba(196, 181, 253, 0.6); }
+    .heatmap-cell.lvl-4 { background: #8b5cf6; border-color: #ddd6fe; }
+    .heatmap-cell.is-today { box-shadow: inset 0 0 0 1.5px var(--text); }
+
+    .heatmap-day {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1;
+    }
+    .heatmap-cell.lvl-2 .heatmap-day,
+    .heatmap-cell.lvl-3 .heatmap-day,
+    .heatmap-cell.lvl-4 .heatmap-day { color: #ffffff; }
+    .heatmap-min {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.75);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .heatmap-legend {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 14px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    @media (max-width: 520px) {
+      .heatmap-weekdays, .heatmap-grid { gap: 5px; }
+      .heatmap-cell { min-height: 38px; border-radius: 8px; }
+      .heatmap-min { display: none; }
+    }
+  </style>
+</head>
+<body data-font="default">
+  <!-- System Toast -->
+  <div id="appToast" class="app-toast">
+    <div id="toastTitle" class="app-toast-title"></div>
+    <div id="toastSub" class="app-toast-sub"></div>
+  </div>
+
+  <!-- Full-Screen Big Goal Countdown Overlay -->
+  <div id="goalFullscreenOverlay" class="goal-fullscreen-overlay">
+    <div class="fs-tag">Target Countdown</div>
+    <div id="fsGoalTitle" class="fs-title">เป้าหมายใหญ่</div>
+    <div id="fsGoalDate" class="fs-date">กำหนดเป้าหมาย</div>
+    <div class="fs-day-monolith">
+      <div id="fsDays" class="fs-cd-num">0</div>
+      <div id="fsDayLabel" class="fs-cd-label">วันที่เหลือ</div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+      <button class="btn-primary" style="padding:11px 22px;font-size:14px;" onclick="app.startFocusFromFullscreenGoal()">
+        <svg class="ui-icon" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
+        <span>เริ่มจับเวลาโฟกัสเป้าหมายนี้</span>
+      </button>
+      <button class="btn-sm" style="padding:11px 20px;font-size:14px;" onclick="app.closeGoalFullscreen()">กลับหน้าปฏิทิน</button>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand" onclick="app.switchView('calendar')">
+        <div class="brand-icon"></div>
+        <span>Lock In</span>
+      </div>
+
+      <button class="pill-btn" onclick="app.openModal('cloud')">
+        <span id="syncDot" class="sync-dot"></span>
+        <span id="syncStatusText">ซิงก์</span>
+      </button>
+    </header>
+
+    <div class="views-stage">
+      <!-- ==================== VIEW 1: CALENDAR HOME ==================== -->
+      <section id="view-calendar" class="view-section active">
+        <div id="bigGoalBannerContainer"></div>
+
+        <div class="home-planner-grid">
+          <!-- Left: Calendar -->
+          <div class="panel-card">
+            <div class="cal-header-bar">
+              <strong id="calMonthTitle" style="font-size:16px;color:var(--text);letter-spacing:-0.015em;">ธันวาคม 2026</strong>
+              <div style="display:flex;gap:4px;align-items:center;">
+                <button class="btn-sm" onclick="app.selectToday()">วันนี้</button>
+                <button class="icon-btn" onclick="app.changeCalMonth(-1)" title="เดือนก่อน">
+                  <svg class="ui-icon sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+                <button class="icon-btn" onclick="app.changeCalMonth(1)" title="เดือนถัดไป">
+                  <svg class="ui-icon sm" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="cal-weekdays">
+              <div>อา</div><div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div>ส</div>
+            </div>
+            <div id="calDaysGrid" class="cal-days"></div>
+          </div>
+
+          <!-- Right: Daily Schedule & Streamlined Composer -->
+          <div class="panel-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <strong id="selectedDateTitle" style="font-size:15px;color:var(--text);">ตารางวันที่</strong>
+              <span id="selectedDateCount" class="count-badge">0 รายการ</span>
+            </div>
+
+            <div id="taskFormBox" class="task-form-box">
+              <div class="composer-main-row">
+                <input id="taskTitle" type="text" class="input" placeholder="เพิ่มแผน หรือเป้าหมายใหม่..." style="flex:1;border-color:transparent;background:transparent;padding:6px 4px;" onkeydown="if(event.key==='Enter') app.addTask()">
+                <button class="btn-primary" style="padding:7px 13px;" onclick="app.addTask()">+ เพิ่ม</button>
+              </div>
+
+              <div class="composer-meta-row">
+                <input id="taskCat" type="hidden" value="#fbbf24">
+                <div class="cat-pills-row" id="catPillsRow">
+                  <button type="button" class="cat-pill active" data-cat="#fbbf24" style="--pill-color:#fbbf24;" onclick="app.selectTaskCategory('#fbbf24')">
+                    <span class="cat-pill-dot"></span>เรียน
+                  </button>
+                  <button type="button" class="cat-pill" data-cat="#34d399" style="--pill-color:#34d399;" onclick="app.selectTaskCategory('#34d399')">
+                    <span class="cat-pill-dot"></span>ออกกำลัง
+                  </button>
+                  <button type="button" class="cat-pill" data-cat="#38bdf8" style="--pill-color:#38bdf8;" onclick="app.selectTaskCategory('#38bdf8')">
+                    <span class="cat-pill-dot"></span>กิจวัตร
+                  </button>
+                  <button type="button" class="cat-pill" data-cat="#a78bfa" style="--pill-color:#a78bfa;" onclick="app.selectTaskCategory('#a78bfa')">
+                    <span class="cat-pill-dot"></span>เป้าหมายใหญ่
+                  </button>
+                </div>
+
+                <button type="button" id="toggleTaskOptionsBtn" class="btn-sm" style="padding:4px 9px;font-size:11px;" onclick="app.toggleTaskOptions()">
+                  <svg class="ui-icon xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                  <span>เวลา / ทำซ้ำ</span>
+                </button>
+              </div>
+
+              <div id="taskExtraDrawer" class="task-extra-drawer">
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <input id="taskTime" type="time" class="input" value="09:00" style="width:104px;padding:5px 8px;font-size:12px;">
+                  <div class="quick-date-row" style="flex:1;">
+                    <button type="button" class="quick-date-chip" onclick="app.jumpSelectedDate(0)">วันนี้</button>
+                    <button type="button" class="quick-date-chip" onclick="app.jumpSelectedDate(1)">พรุ่งนี้</button>
+                    <button type="button" class="quick-date-chip" onclick="app.jumpSelectedDate(7)">+7 วัน</button>
+                    <button type="button" class="quick-date-chip" onclick="app.jumpSelectedDate(30)">+30 วัน</button>
+                    <input id="quickDatePicker" type="date" class="quick-date-input" onchange="app.pickExactDate(this.value)" title="เลือกวันที่ตรงๆ">
+                  </div>
+                </div>
+
+                <input id="taskRepeat" type="hidden" value="none">
+                <div class="repeat-pills-row" id="repeatPillsRow">
+                  <button type="button" class="repeat-pill active" data-repeat="none" onclick="app.selectRepeatMode('none')">เฉพาะวันนี้</button>
+                  <button type="button" class="repeat-pill" data-repeat="daily" onclick="app.selectRepeatMode('daily')">ทุกวัน</button>
+                  <button type="button" class="repeat-pill" data-repeat="weekdays" onclick="app.selectRepeatMode('weekdays')">จ-ศ</button>
+                  <button type="button" class="repeat-pill" data-repeat="weekends" onclick="app.selectRepeatMode('weekends')">ส-อา</button>
+                  <button type="button" class="repeat-pill" data-repeat="custom" onclick="app.selectRepeatMode('custom')">เลือกวันเอง</button>
+                </div>
+
+                <div id="customDaysPicker" class="custom-days-picker">
+                  <button type="button" class="weekday-toggle" data-day="0" onclick="app.toggleCustomWeekday(0)">อา</button>
+                  <button type="button" class="weekday-toggle active" data-day="1" onclick="app.toggleCustomWeekday(1)">จ</button>
+                  <button type="button" class="weekday-toggle" data-day="2" onclick="app.toggleCustomWeekday(2)">อ</button>
+                  <button type="button" class="weekday-toggle active" data-day="3" onclick="app.toggleCustomWeekday(3)">พ</button>
+                  <button type="button" class="weekday-toggle" data-day="4" onclick="app.toggleCustomWeekday(4)">พฤ</button>
+                  <button type="button" class="weekday-toggle active" data-day="5" onclick="app.toggleCustomWeekday(5)">ศ</button>
+                  <button type="button" class="weekday-toggle" data-day="6" onclick="app.toggleCustomWeekday(6)">ส</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="taskList" class="task-list"></div>
+          </div>
+        </div>
+
+        <!-- Undated Backlog Section -->
+        <div class="backlog-panel">
+          <div class="backlog-header">
+            <div class="backlog-title-wrap">
+              <strong style="font-size:15px;color:var(--text);">งานค้าง</strong>
+              <span id="backlogCountBadge" class="count-badge">0 รายการ</span>
+            </div>
+            <button id="clearDoneBacklogBtn" class="btn-sm" style="display:none;" onclick="app.clearCompletedBacklog()">ล้างที่เสร็จแล้ว</button>
+          </div>
+
+          <div class="backlog-form-row">
+            <input id="backlogCat" type="hidden" value="#fbbf24">
+            <div class="backlog-cat-dots" id="backlogCatDots" title="เลือกหมวดหมู่">
+              <button type="button" class="backlog-cat-btn active" data-cat="#fbbf24" style="--dot-color:#fbbf24;" onclick="app.selectBacklogCategory('#fbbf24')" title="เรียน"><span></span></button>
+              <button type="button" class="backlog-cat-btn" data-cat="#34d399" style="--dot-color:#34d399;" onclick="app.selectBacklogCategory('#34d399')" title="ออกกำลังกาย"><span></span></button>
+              <button type="button" class="backlog-cat-btn" data-cat="#38bdf8" style="--dot-color:#38bdf8;" onclick="app.selectBacklogCategory('#38bdf8')" title="กิจวัตร"><span></span></button>
+              <button type="button" class="backlog-cat-btn" data-cat="#a78bfa" style="--dot-color:#a78bfa;" onclick="app.selectBacklogCategory('#a78bfa')" title="เป้าหมายใหญ่"><span></span></button>
+            </div>
+            <input id="backlogTitle" type="text" class="input" placeholder="จดงานที่ยังไม่กำหนดวัน..." style="flex:1;min-width:180px;border-color:transparent;background:transparent;padding:5px 4px;" onkeydown="if(event.key==='Enter') app.addBacklogItem()">
+            <button class="btn-primary" style="padding:7px 13px;" onclick="app.addBacklogItem()">+ เพิ่ม</button>
+          </div>
+
+          <div id="backlogList" class="backlog-grid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: TIMELINE ==================== -->
+      <section id="view-daily" class="view-section">
+        <div class="daily-topbar">
+          <div class="daily-date-nav">
+            <button class="icon-btn" onclick="app.changeDailyDate(-1)" title="วันก่อนหน้า">
+              <svg class="ui-icon sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div id="dailyDateLabel" class="daily-date-label">วันเสาร์ 12 ธันวาคม 2026</div>
+            <button class="icon-btn" onclick="app.changeDailyDate(1)" title="วันถัดไป">
+              <svg class="ui-icon sm" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+            <button class="btn-sm" onclick="app.selectDailyToday()">วันนี้</button>
+            <input id="dailyDatePicker" type="date" class="quick-date-input" onchange="app.pickDailyDate(this.value)">
+          </div>
+
+          <div class="daily-actions-bar">
+            <button class="btn-primary" onclick="app.openDailyBlockModal(null)">+ เพิ่มแผน</button>
+            <div class="more-menu-wrap">
+              <button id="dailyMoreBtn" class="btn-sm" onclick="event.stopPropagation(); app.toggleDailyMoreMenu()" title="ตัวเลือกเพิ่มเติม">
+                <svg class="ui-icon sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                <span>จัดการ</span>
+              </button>
+              <div id="dailyMoreMenu" class="more-menu-dropdown" onclick="event.stopPropagation()">
+                <button class="menu-item-btn" onclick="app.closeDailyMoreMenu(); app.copyPreviousDayPlan()">คัดลอกแผนเมื่อวาน</button>
+                <button class="menu-item-btn" onclick="app.closeDailyMoreMenu(); app.openModal('daily-templates')">เทมเพลตประจำวัน</button>
+                <button id="dailyZoomBtn" class="menu-item-btn" onclick="app.toggleDailyZoom()">ซูม: ปกติ (1 ชม.)</button>
+                <div class="menu-divider"></div>
+                <button class="menu-item-btn" onclick="app.closeDailyMoreMenu(); app.exportDailyICS()">ส่งเข้าปฏิทินเครื่อง (.ics)</button>
+                <button class="menu-item-btn" onclick="app.closeDailyMoreMenu(); document.getElementById('importIcsFile').click()">นำเข้าจากปฏิทิน (.ics)</button>
+              </div>
+            </div>
+            <input id="importIcsFile" type="file" accept=".ics,text/calendar" style="display:none" onchange="app.importDailyICS(event)">
+          </div>
+        </div>
+
+        <div class="daily-summary-bar">
+          <div class="summary-metrics">
+            <div class="summary-metric">
+              <span>แผน</span>
+              <strong id="dailyPlanTotal">0 นาที</strong>
+              <span id="dailyPlanCount" style="font-size:11px;color:var(--text-muted);">(0)</span>
+            </div>
+            <span class="summary-sep"></span>
+            <div class="summary-metric">
+              <span>ทำจริง</span>
+              <strong id="dailyActualTotal" style="color:var(--accent-soft);">0 นาที</strong>
+              <span id="dailyActualCount" style="font-size:11px;color:var(--text-muted);">(0)</span>
+            </div>
+            <span class="summary-sep"></span>
+            <div class="summary-metric">
+              <span>สำเร็จ</span>
+              <strong id="dailyMatchPct">0%</strong>
+            </div>
+          </div>
+          <button class="btn-sm" style="padding:4px 10px;font-size:11.5px;" onclick="app.scrollDailyToNow()">เลื่อนไปเวลาตอนนี้</button>
+        </div>
+
+        <div class="timeline-shell">
+          <div class="timeline-col-headers">
+            <div style="justify-content:center;color:var(--text-muted);">เวลา</div>
+            <div><span>แผน</span></div>
+            <div><span>เวลาจริง</span></div>
+          </div>
+
+          <div id="timelineScroll" class="timeline-scroll">
+            <div id="timelineCanvas" class="timeline-canvas">
+              <div id="timelineGutter" class="timeline-gutter"></div>
+              <div id="timelinePlanCol" class="timeline-col plan-col" onclick="app.onPlanTimelineClick(event)"></div>
+              <div id="timelineActualCol" class="timeline-col actual-col"></div>
+              <div id="timelineNowBadge" class="timeline-now-badge" style="display:none;">00:00</div>
+              <div id="timelineNowLine" class="timeline-now-line" style="display:none;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: FOCUS TIMER ==================== -->
+      <section id="view-timer" class="view-section">
+        <div class="timer-view-wrap">
+          <div class="mode-switcher">
+            <button class="mode-btn active" onclick="app.setPhase('focus')">โฟกัส</button>
+            <button class="mode-btn" onclick="app.setPhase('short')">พักสั้น</button>
+            <button class="mode-btn" onclick="app.setPhase('long')">พักยาว</button>
+            <button class="mode-btn" onclick="app.setPhase('custom')">กำหนดเอง</button>
+          </div>
+
+          <main class="center-stage">
+            <div id="timerDisplay" class="timer-digits" onclick="app.toggleTimer()" title="คลิกเพื่อเริ่มหรือหยุด">
+              <span class="digit-cell" id="d0">0</span>
+              <span class="colon-cell">:</span>
+              <span class="digit-cell" id="d1">2</span>
+              <span class="digit-cell" id="d2">5</span>
+              <span class="colon-cell">:</span>
+              <span class="digit-cell" id="d3">0</span>
+              <span class="digit-cell" id="d4">0</span>
+            </div>
+
+            <div class="aux-section">
+              <div id="statusLabel" class="status-text">พร้อมเริ่ม</div>
+              <div class="pomo-row">
+                <div id="pomoDots" style="display:flex;gap:6px;"></div>
+                <span id="pomoRoundText">รอบ 1/4</span>
+                <button class="btn-sm" style="padding:2px 8px;font-size:11px;" onclick="app.skipPhase()">ข้าม →</button>
+              </div>
+            </div>
+          </main>
+
+          <footer class="bottom-bar">
+            <button id="startBtn" class="start-btn" onclick="app.toggleTimer()">เริ่ม</button>
+            <nav class="sub-nav">
+              <button onclick="app.resetTimer()">รีเซ็ต</button>
+              <button onclick="app.openModal('settings')">ตั้งเวลา</button>
+              <button onclick="app.toggleFocusMode()">เต็มจอ</button>
+            </nav>
+          </footer>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom Glass Dock + Floating Mini Timer -->
+    <div class="bottom-dock-wrap">
+      <nav class="bottom-dock">
+        <button id="dock-calendar" class="dock-btn active" onclick="app.switchView('calendar')">
+          <svg class="ui-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>ปฏิทิน</span>
+        </button>
+        <button id="dock-daily" class="dock-btn" onclick="app.switchView('daily')">
+          <svg class="ui-icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg>
+          <span>ไทม์ไลน์</span>
+        </button>
+        <button id="dock-timer" class="dock-btn" onclick="app.switchView('timer')">
+          <svg class="ui-icon" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
+          <span>โฟกัส</span>
+        </button>
+        <button class="dock-btn" onclick="app.openModal('stats')">
+          <svg class="ui-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>สถิติ</span>
+        </button>
+      </nav>
+      <div id="miniTimerCapsule" class="mini-timer-capsule visible" onclick="app.switchView('timer')" title="คลิกเพื่อเปิดหน้าโฟกัส">
+        <span id="miniTimerDot" class="mini-timer-dot"></span>
+        <span id="miniTimerTime" class="mini-timer-time">0:25:00</span>
+        <button id="miniTimerToggle" class="mini-timer-toggle" onclick="event.stopPropagation(); app.toggleTimer()" title="เริ่ม/หยุด">
+          <svg class="ui-icon xs" viewBox="0 0 24 24" style="fill:currentColor;stroke:none;"><polygon points="6,4 20,12 6,20"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <button class="focus-exit-btn" onclick="app.toggleFocusMode()">ออกจากโหมดโฟกัส (Esc / F)</button>
+
+  <!-- Modal: เพิ่ม/แก้ไขบล็อกเวลารายวัน -->
+  <div id="modal-daily-block" class="modal-backdrop" onclick="app.closeOnBackdrop(event)">
+    <div class="modal-card" style="max-width:500px;">
+      <div class="modal-header">
+        <h3 id="dailyBlockModalTitle">เพิ่มแผนรายวัน</h3>
+        <button class="close-btn" onclick="app.closeModals()">
+          <svg class="ui-icon sm" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <input id="dailyBlockId" type="hidden" value="">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <div class="section-label">กิจกรรม</div>
+          <input id="dailyBlockTitle" type="text" class="input" style="width:100%;" placeholder="ชื่อกิจกรรม..." onkeydown="if(event.key==='Enter') app.saveDailyBlock()">
+        </div>
+
+        <div class="grid-2" style="margin-bottom:0;">
+          <div class="field-box">
+            <span>เริ่ม</span>
+            <input id="dailyBlockStart" type="time" value="08:00" style="font-size:16px;">
+          </div>
+          <div class="field-box">
+            <span>สิ้นสุด</span>
+            <input id="dailyBlockEnd" type="time" value="09:00" style="font-size:16px;">
+          </div>
+        </div>
+
+        <div>
+          <div class="section-label">ระยะเวลา</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="quick-date-chip" onclick="app.setDailyBlockDuration(15)">+15 นาที</button>
+            <button type="button" class="quick-date-chip" onclick="app.setDailyBlockDuration(30)">+30 นาที</button>
+            <button type="button" class="quick-date-chip" onclick="app.setDailyBlockDuration(45)">+45 นาที</button>
+            <button type="button" class="quick-date-chip" onclick="app.setDailyBlockDuration(60)">+1 ชม.</button>
+            <button type="button" class="quick-date-chip" onclick="app.setDailyBlockDuration(90)">+1.5 ชม.</button>
+            <button type="button" class="quick-date-chip" onclick="app.setDailyBlockDuration(120)">+2 ชม.</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-label">หมวดหมู่</div>
+          <input id="dailyBlockCat" type="hidden" value="#fbbf24">
+          <div class="cat-pills-row" id="dailyBlockCatRow" style="margin-bottom:0;">
+            <button type="button" class="cat-pill active" data-cat="#fbbf24" style="--pill-color:#fbbf24;" onclick="app.selectDailyBlockCat('#fbbf24')">
+              <span class="cat-pill-dot"></span>เรียน / โจทย์
+            </button>
+            <button type="button" class="cat-pill" data-cat="#34d399" style="--pill-color:#34d399;" onclick="app.selectDailyBlockCat('#34d399')">
+              <span class="cat-pill-dot"></span>ออกกำลังกาย
+            </button>
+            <button type="button" class="cat-pill" data-cat="#38bdf8" style="--pill-color:#38bdf8;" onclick="app.selectDailyBlockCat('#38bdf8')">
+              <span class="cat-pill-dot"></span>กิจวัตร
+            </button>
+            <button type="button" class="cat-pill" data-cat="#a78bfa" style="--pill-color:#a78bfa;" onclick="app.selectDailyBlockCat('#a78bfa')">
+              <span class="cat-pill-dot"></span>เป้าหมายใหญ่
+            </button>
+          </div>
+        </div>
+
+        <div id="dailyBlockError" style="font-size:12px;color:var(--danger);min-height:16px;"></div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+          <button id="dailyBlockDeleteBtn" class="btn-sm" style="color:var(--danger);margin-right:auto;display:none;" onclick="app.deleteDailyBlock()">ลบบล็อกนี้</button>
+          <button id="dailyBlockExportIcsBtn" class="btn-sm" style="display:none;" onclick="app.exportSingleBlockICS()">ลงปฏิทินเครื่อง</button>
+          <button id="dailyBlockStartTimerBtn" class="btn-sm" style="display:none;" onclick="app.startTimerFromCurrentBlock()">จับเวลาบล็อกนี้</button>
+          <button class="btn-primary" onclick="app.saveDailyBlock()">บันทึกแผน</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: เทมเพลตประจำวัน -->
+  <div id="modal-daily-templates" class="modal-backdrop" onclick="app.closeOnBackdrop(event)">
+    <div class="modal-card" style="max-width:540px;">
+      <div class="modal-header">
+        <h3>เทมเพลตตารางประจำวัน</h3>
+        <button class="close-btn" onclick="app.closeModals()">
+          <svg class="ui-icon sm" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <div class="section-label">บันทึกแผนของวันนี้เก็บเป็นเทมเพลตใหม่</div>
+        <div style="display:flex;gap:8px;">
+          <input id="newTemplateName" type="text" class="input" style="flex:1;" placeholder="เช่น วันเรียนปกติ, วันหยุดเสาร์-อาทิตย์..." onkeydown="if(event.key==='Enter') app.saveCurrentDayAsTemplate()">
+          <button class="btn-primary" onclick="app.saveCurrentDayAsTemplate()">+ บันทึก</button>
+        </div>
+      </div>
+
+      <div class="section-label">เทมเพลตที่บันทึกไว้</div>
+      <div id="dailyTemplateList" style="display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Modal: ตั้งเวลาและฟอนต์ -->
+  <div id="modal-settings" class="modal-backdrop" onclick="app.closeOnBackdrop(event)">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>ตั้งเวลาและสไตล์ตัวเลข</h3>
+        <button class="close-btn" onclick="app.closeModals()">
+          <svg class="ui-icon sm" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="section-label">เลือกฟอนต์ตัวเลข</div>
+      <div class="font-grid" id="fontPickerGrid">
+        <div class="font-card active" data-font="default" onclick="app.setFont('default')">
+          <div class="font-sample" style="font-family:'Inter',sans-serif;">0:25:00</div>
+          <div class="font-name">Inter — มินิมอล</div>
+        </div>
+        <div class="font-card" data-font="chakra" onclick="app.setFont('chakra')">
+          <div class="font-sample" style="font-family:'Chakra Petch',sans-serif;">0:25:00</div>
+          <div class="font-name">Chakra Petch — ดิจิทัล</div>
+        </div>
+        <div class="font-card" data-font="bebas" onclick="app.setFont('bebas')">
+          <div class="font-sample" style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:0.04em;">0:25:00</div>
+          <div class="font-name">Bebas Neue — ทรงสูง</div>
+        </div>
+        <div class="font-card" data-font="syne" onclick="app.setFont('syne')">
+          <div class="font-sample" style="font-family:'Syne',sans-serif;font-size:18px;">0:25:00</div>
+          <div class="font-name">Syne — โมเดิร์น</div>
+        </div>
+        <div class="font-card" data-font="outfit" onclick="app.setFont('outfit')">
+          <div class="font-sample" style="font-family:'Outfit',sans-serif;">0:25:00</div>
+          <div class="font-name">Outfit — โค้งมน</div>
+        </div>
+        <div class="font-card" data-font="cinzel" onclick="app.setFont('cinzel')">
+          <div class="font-sample" style="font-family:'Cinzel',serif;font-size:18px;">0:25:00</div>
+          <div class="font-name">Cinzel — คลาสสิก</div>
+        </div>
+      </div>
+
+      <div class="section-label">พรีเซ็ตเวลาด่วน (โหมดอิสระ)</div>
+      <div class="preset-grid">
+        <button class="preset-chip" onclick="app.applyQuickPreset(0, 15, 0)">15 นาที</button>
+        <button class="preset-chip" onclick="app.applyQuickPreset(0, 25, 0)">25 นาที</button>
+        <button class="preset-chip" onclick="app.applyQuickPreset(0, 45, 0)">45 นาที</button>
+        <button class="preset-chip" onclick="app.applyQuickPreset(0, 50, 0)">50 นาที</button>
+        <button class="preset-chip" onclick="app.applyQuickPreset(1, 0, 0)">1 ชั่วโมง</button>
+        <button class="preset-chip" onclick="app.applyQuickPreset(1, 30, 0)">1.5 ชั่วโมง</button>
+        <button class="preset-chip" onclick="app.applyQuickPreset(2, 0, 0)">2 ชั่วโมง</button>
+        <button class="preset-chip" onclick="app.applyQuickPreset(3, 0, 0)">3 ชั่วโมง</button>
+      </div>
+
+      <div class="section-label">กำหนดเวลาเอง (ชั่วโมง : นาที : วินาที)</div>
+      <div class="grid-3">
+        <div class="field-box"><span>ชั่วโมง</span><input id="customHrs" type="number" min="0" max="23" value="0"></div>
+        <div class="field-box"><span>นาที</span><input id="customMins" type="number" min="0" max="59" value="25"></div>
+        <div class="field-box"><span>วินาที</span><input id="customSecs" type="number" min="0" max="59" value="0"></div>
+      </div>
+
+      <div class="section-label">ตั้งค่ารอบ Pomodoro (นาที)</div>
+      <div class="grid-2">
+        <div class="field-box"><span>เวลาโฟกัส (นาที)</span><input id="setFocusMin" type="number" min="1" max="240" value="25"></div>
+        <div class="field-box"><span>พักสั้น (นาที)</span><input id="setShortMin" type="number" min="1" max="60" value="5"></div>
+        <div class="field-box"><span>พักยาว (นาที)</span><input id="setLongMin" type="number" min="1" max="90" value="15"></div>
+        <div class="field-box"><span>จำนวนรอบก่อนพักยาว</span><input id="setMaxRounds" type="number" min="1" max="12" value="4"></div>
+      </div>
+
+      <div class="toggle-row">
+        <span>เอฟเฟกต์เปลี่ยนตัวเลขแบบนุ่มนวล</span>
+        <input id="setSmoothTick" type="checkbox" checked>
+      </div>
+      <div class="toggle-row">
+        <span>เริ่มรอบถัดไปอัตโนมัติเมื่อหมดเวลา</span>
+        <input id="setAutoStart" type="checkbox">
+      </div>
+      <div class="toggle-row" style="margin-bottom:16px;">
+        <span>เปิดเสียงแจ้งเตือนเมื่อหมดเวลา</span>
+        <input id="setSoundOn" type="checkbox" checked>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <button class="btn-sm" style="padding:11px;font-weight:600;" onclick="app.useCustomTimerNow()">ใช้เวลานี้ทันที</button>
+        <button class="btn-primary" onclick="app.saveSettings()">บันทึกการตั้งค่า</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: สถิติรายเดือน -->
+  <div id="modal-stats" class="modal-backdrop" onclick="app.closeOnBackdrop(event)">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h3>
+          <svg class="ui-icon" viewBox="0 0 24 24" style="color:var(--accent-soft);"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+          <span>สถิติการโฟกัสรายเดือน</span>
+        </h3>
+        <button class="close-btn" onclick="app.closeModals()">
+          <svg class="ui-icon sm" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="stats-month-bar">
+        <div style="display:flex;gap:6px;">
+          <button class="btn-sm" onclick="app.changeStatsMonth(-12)">« ปีก่อน</button>
+          <button class="btn-sm" onclick="app.changeStatsMonth(-1)">เดือนก่อน</button>
+        </div>
+        <strong id="statsMonthTitle" style="font-size:15px;color:var(--text);">ธันวาคม 2026</strong>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-sm" onclick="app.resetStatsMonthToday()">เดือนปัจจุบัน</button>
+          <button class="btn-sm" onclick="app.changeStatsMonth(1)">เดือนถัดไป</button>
+          <button class="btn-sm" onclick="app.changeStatsMonth(12)">ปีถัดไป »</button>
+        </div>
+      </div>
+
+      <div class="stats-kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">โฟกัสวันนี้</span>
+            <span class="kpi-dot" style="background:var(--accent-soft);"></span>
+          </div>
+          <div class="kpi-val-row">
+            <span id="statTodayMin" class="kpi-num">0</span>
+            <span class="kpi-unit">นาที</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">รวมทั้งเดือนนี้</span>
+            <span class="kpi-dot" style="background:var(--text-secondary);"></span>
+          </div>
+          <div class="kpi-val-row">
+            <span id="statMonthTotal" class="kpi-num">0</span>
+            <span class="kpi-unit">นาที</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">เฉลี่ยต่อวัน (เดือนนี้)</span>
+            <span class="kpi-dot" style="background:var(--green);"></span>
+          </div>
+          <div class="kpi-val-row">
+            <span id="statMonthAvg" class="kpi-num">0</span>
+            <span class="kpi-unit">นาที</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">สูงสุดในเดือน</span>
+            <span class="kpi-dot" style="background:var(--blue);"></span>
+          </div>
+          <div class="kpi-val-row">
+            <span id="statMonthPeak" class="kpi-num">0</span>
+            <span class="kpi-unit">นาที</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-header">
+          <span>ภาพรวมรายวัน</span>
+          <span id="chartHoverInfo" class="chart-tooltip"></span>
+        </div>
+        <div id="lineChartContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Cloud Sync & Backup -->
+  <div id="modal-cloud" class="modal-backdrop" onclick="app.closeOnBackdrop(event)">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>
+          <svg class="ui-icon" viewBox="0 0 24 24" style="color:var(--accent-soft);"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+          <span>ซิงก์ข้อมูล Cloud & สำรองข้อมูล</span>
+        </h3>
+        <button class="close-btn" onclick="app.closeModals()">
+          <svg class="ui-icon sm" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;line-height:1.5;">
+        <label>Firebase Database URL
+          <input id="cloudDbUrl" type="text" class="input" style="width:100%;margin-top:4px;" placeholder="https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app">
+        </label>
+        <label>รหัสซิงก์ส่วนตัว
+          <input id="cloudRoomKey" type="text" class="input" style="width:100%;margin-top:4px;" placeholder="my_room_key">
+        </label>
+        <div style="display:flex;gap:8px;margin-top:4px;">
+          <button class="btn-primary" style="flex:1;" onclick="app.saveCloudConfig()">เชื่อมต่อและซิงก์ทันที</button>
+          <button class="btn-sm" onclick="app.pullFromCloud(true)">ดึงข้อมูลล่าสุด</button>
+        </div>
+        <div id="cloudMsg" style="font-size:12px;color:var(--green);min-height:18px;"></div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <span style="color:var(--text-secondary);">สำรองข้อมูลเป็นไฟล์ (.json)</span>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-sm" onclick="app.exportJSON()">ดาวน์โหลด .json</button>
+            <button class="btn-sm" onclick="document.getElementById('importFile').click()">นำเข้า .json</button>
+            <input id="importFile" type="file" accept=".json" style="display:none" onchange="app.importJSON(event)">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const thaiMonths = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+    const thaiWeekdaysFull = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+    const thaiWeekdaysShort = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+
+    const FONT_MAP = {
+      default: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+      chakra: "'Chakra Petch', sans-serif",
+      bebas: "'Bebas Neue', sans-serif",
+      syne: "'Syne', sans-serif",
+      outfit: "'Outfit', sans-serif",
+      cinzel: "'Cinzel', serif"
+    };
+
+    const ICONS = {
+      target: `<svg class="ui-icon xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>`,
+      expand: `<svg class="ui-icon sm" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>`,
+      timer: `<svg class="ui-icon sm" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>`,
+      play: `<svg class="ui-icon xs" viewBox="0 0 24 24" style="fill:currentColor;stroke:none;"><polygon points="6,4 20,12 6,20"/></svg>`,
+      pause: `<svg class="ui-icon xs" viewBox="0 0 24 24" style="fill:currentColor;stroke:none;"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`,
+      starFill: `<svg class="ui-icon xs" viewBox="0 0 24 24" style="fill:currentColor;stroke:none;"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>`,
+      calAdd: `<svg class="ui-icon xs" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M12 13v6M9 16h6"/></svg>`,
+      trash: `<svg class="ui-icon sm" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>`
+    };
+
+    const app = {
+      state: {
+        currentView: 'calendar',
+        phase: 'focus',
+        remainingSec: 1500,
+        running: false,
+        endTime: null,
+        round: 1,
+        focusMode: false,
+        activeTaskTitle: '',
+        activeTaskCat: '#fbbf24',
+        settings: {
+          focus: 25,
+          short: 5,
+          long: 15,
+          maxRounds: 4,
+          customSec: 1500,
+          autoStart: false,
+          sound: true,
+          smoothTick: true,
+          fontKey: 'default'
+        },
+        tasks: [],
+        backlog: [],
+        dailyPlans: {},
+        dailyActuals: {},
+        dailyTemplates: [],
+        stats: { history: {} },
+        updatedAt: 0
+      },
+
+      calDate: new Date(),
+      statsDate: new Date(),
+      selectedDateKey: '',
+      dailyDateKey: '',
+      dailyPxPerMin: 1,
+      sessionStartedAt: null,
+      selectedCustomDays: [1, 3, 5],
+      fullscreenGoalId: null,
+      timerInterval: null,
+      goalCountdownInterval: null,
+      dailyNowInterval: null,
+      cursorTimeout: null,
+      toastTimeout: null,
+      cloud: { url: '', key: '' },
+
+      escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      },
+
+      sanitizeState() {
+        const s = this.state.settings || {};
+        this.state.settings = {
+          focus: Math.max(1, Number(s.focus) || 25),
+          short: Math.max(1, Number(s.short) || 5),
+          long: Math.max(1, Number(s.long) || 15),
+          maxRounds: Math.max(1, Number(s.maxRounds) || 4),
+          customSec: Math.max(1, Number(s.customSec) || 1500),
+          autoStart: !!s.autoStart,
+          sound: s.sound !== false,
+          smoothTick: s.smoothTick !== false,
+          fontKey: FONT_MAP[s.fontKey] ? s.fontKey : 'default'
+        };
+
+        if (!Array.isArray(this.state.tasks)) this.state.tasks = [];
+        this.state.tasks = this.state.tasks.filter(t => t && typeof t === 'object').map(t => ({
+          ...t,
+          id: t.id || ('t_' + Date.now() + Math.random()),
+          title: String(t.title || ''),
+          time: t.time || '09:00',
+          cat: t.cat || '#fbbf24',
+          repeat: t.repeat || 'none',
+          dateKey: t.dateKey || this.toDateKey(new Date()),
+          doneDates: Array.isArray(t.doneDates) ? t.doneDates : []
+        }));
+
+        if (!Array.isArray(this.state.backlog)) this.state.backlog = [];
+        if (!this.state.stats || typeof this.state.stats !== 'object') {
+          this.state.stats = { history: {} };
+        }
+        if (!this.state.stats.history || typeof this.state.stats.history !== 'object') {
+          this.state.stats.history = {};
+        }
+
+        if (!this.state.dailyPlans || typeof this.state.dailyPlans !== 'object') this.state.dailyPlans = {};
+        if (!this.state.dailyActuals || typeof this.state.dailyActuals !== 'object') this.state.dailyActuals = {};
+        if (!Array.isArray(this.state.dailyTemplates)) this.state.dailyTemplates = [];
+      },
+
+      init() {
+        this.selectedDateKey = this.toDateKey(new Date());
+        this.dailyDateKey = this.selectedDateKey;
+        this.loadLocal();
+        this.sanitizeState();
+        this.loadCloudConfig();
+        this.applyFontToDOM(this.state.settings.fontKey || 'default');
+        this.syncSettingsToInputs();
+        this.setPhase('focus', false);
+        this.switchView('calendar');
+        this.renderCalendar();
+        this.renderTasks();
+        this.renderBacklog();
+        this.renderDailyTimeline(false);
+        this.renderBigGoalBanner();
+        this.renderStats();
+
+        clearInterval(this.goalCountdownInterval);
+        this.goalCountdownInterval = setInterval(() => this.renderBigGoalBanner(), 60000);
+
+        clearInterval(this.dailyNowInterval);
+        this.dailyNowInterval = setInterval(() => {
+          if (this.state.currentView === 'daily') this.updateDailyNowIndicator();
+        }, 15000);
+
+        document.addEventListener('mousemove', () => {
+          if (!this.state.focusMode) return;
+          document.body.classList.remove('hide-cursor');
+          clearTimeout(this.cursorTimeout);
+          this.cursorTimeout = setTimeout(() => {
+            if (this.state.focusMode) document.body.classList.add('hide-cursor');
+          }, 2200);
+        });
+
+        document.addEventListener('click', () => this.closeDailyMoreMenu());
+
+        document.addEventListener('keydown', (e) => {
+          const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+          const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+          if (e.key === 'Escape') {
+            if (this.fullscreenGoalId) this.closeGoalFullscreen();
+            else if (this.state.focusMode) this.toggleFocusMode();
+            else this.closeModals();
+          } else if (!typing && (e.key === 'f' || e.key === 'F') && this.state.currentView === 'timer') {
+            this.toggleFocusMode();
+          } else if (!typing && e.code === 'Space' && this.state.currentView === 'timer') {
+            e.preventDefault();
+            this.toggleTimer();
+          }
+        });
+      },
+
+      toggleTaskOptions() {
+        const drawer = document.getElementById('taskExtraDrawer');
+        if (drawer) drawer.classList.toggle('open');
+      },
+
+      toggleDailyMoreMenu() {
+        const menu = document.getElementById('dailyMoreMenu');
+        if (menu) menu.classList.toggle('open');
+      },
+
+      closeDailyMoreMenu() {
+        const menu = document.getElementById('dailyMoreMenu');
+        if (menu) menu.classList.remove('open');
+      },
+
+      showSystemToast(title, sub = '') {
+        const toast = document.getElementById('appToast');
+        if (!toast) return;
+        document.getElementById('toastTitle').textContent = title;
+        document.getElementById('toastSub').textContent = sub;
+        toast.classList.add('show');
+        clearTimeout(this.toastTimeout);
+        this.toastTimeout = setTimeout(() => toast.classList.remove('show'), 3000);
+      },
+
+      /* ==================== VIEW SWITCHING ==================== */
+      updateMiniTimerVisibility() {
+        const cap = document.getElementById('miniTimerCapsule');
+        if (cap) cap.classList.toggle('visible', this.state.currentView !== 'timer');
+      },
+
+      switchView(viewName) {
+        this.state.currentView = viewName;
+        ['calendar', 'daily', 'timer'].forEach(v => {
+          const sec = document.getElementById(`view-${v}`);
+          const btn = document.getElementById(`dock-${v}`);
+          if (sec) sec.classList.toggle('active', viewName === v);
+          if (btn) btn.classList.toggle('active', viewName === v);
+        });
+
+        document.body.classList.toggle('mode-timer-active', viewName === 'timer');
+        if (viewName !== 'timer' && this.state.focusMode) this.toggleFocusMode();
+        this.updateMiniTimerVisibility();
+
+        if (viewName === 'calendar') this.renderBigGoalBanner();
+        else if (viewName === 'daily') this.renderDailyTimeline(true);
+      },
+
+      toggleFocusMode() {
+        this.state.focusMode = !this.state.focusMode;
+        document.body.classList.toggle('pure-focus', this.state.focusMode);
+        document.body.classList.remove('hide-cursor');
+        clearTimeout(this.cursorTimeout);
+        if (this.state.focusMode) {
+          this.cursorTimeout = setTimeout(() => {
+            if (this.state.focusMode) document.body.classList.add('hide-cursor');
+          }, 2200);
+        }
+      },
+
+      /* ==================== CALENDAR & TASKS ==================== */
+      isTaskOnDate(task, dateKey) {
+        if (!task || !dateKey) return false;
+        if (task.dateKey === dateKey) return true;
+        if (!task.repeat || task.repeat === 'none') return false;
+        if (dateKey < task.dateKey) return false;
+
+        const [y, m, d] = dateKey.split('-').map(Number);
+        const dayOfWeek = new Date(y, (m || 1) - 1, d || 1).getDay();
+        if (task.repeat === 'daily') return true;
+        if (task.repeat === 'weekdays') return dayOfWeek >= 1 && dayOfWeek <= 5;
+        if (task.repeat === 'weekends') return dayOfWeek === 0 || dayOfWeek === 6;
+        if (task.repeat === 'custom' && Array.isArray(task.customDays)) {
+          return task.customDays.includes(dayOfWeek);
+        }
+        return false;
+      },
+
+      changeCalMonth(deltaMonths) {
+        this.calDate = new Date(this.calDate.getFullYear(), this.calDate.getMonth() + deltaMonths, 1);
+        this.renderCalendar();
+      },
+
+      selectToday() {
+        const now = new Date();
+        this.calDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        this.selectedDateKey = this.toDateKey(now);
+        this.renderCalendar();
+        this.renderTasks();
+      },
+
+      selectDate(dateKey) {
+        this.selectedDateKey = dateKey;
+        this.renderCalendar();
+        this.renderTasks();
+      },
+
+      renderCalendar() {
+        const grid = document.getElementById('calDaysGrid');
+        const title = document.getElementById('calMonthTitle');
+        if (!grid || !title) return;
+
+        const year = this.calDate.getFullYear();
+        const month = this.calDate.getMonth();
+        title.textContent = `${thaiMonths[month]} ${year}`;
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const prevMonthDays = new Date(year, month, 0).getDate();
+        const todayKey = this.toDateKey(new Date());
+
+        grid.innerHTML = '';
+
+        for (let i = firstDay - 1; i >= 0; i--) {
+          const cell = document.createElement('div');
+          cell.className = 'cal-day other-month';
+          cell.textContent = prevMonthDays - i;
+          grid.appendChild(cell);
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const dayTasks = this.state.tasks.filter(t => this.isTaskOnDate(t, dateKey));
+          const hasBigGoal = dayTasks.some(t => this.isBigGoal(t) && !(t.doneDates || []).includes(dateKey));
+
+          const cell = document.createElement('div');
+          cell.className = 'cal-day'
+            + (dateKey === todayKey ? ' today' : '')
+            + (dateKey === this.selectedDateKey ? ' selected' : '')
+            + (hasBigGoal ? ' has-big-goal' : '');
+          cell.onclick = () => this.selectDate(dateKey);
+
+          const dotsHtml = dayTasks.slice(0, 4).map(t => `<span class="day-dot" style="background:${t.cat || '#a78bfa'};"></span>`).join('');
+          cell.innerHTML = `
+            <div class="day-top-row">
+              <span>${d}</span>
+              ${hasBigGoal ? `<span class="goal-star">${ICONS.starFill}</span>` : ''}
+            </div>
+            <div class="day-dots">${dotsHtml}</div>
+          `;
+          grid.appendChild(cell);
+        }
+      },
+
+      renderTasks() {
+        const list = document.getElementById('taskList');
+        const titleEl = document.getElementById('selectedDateTitle');
+        const countEl = document.getElementById('selectedDateCount');
+        const picker = document.getElementById('quickDatePicker');
+        if (!list) return;
+
+        if (titleEl) titleEl.textContent = `ตารางวันที่ ${this.formatThaiDate(this.selectedDateKey)}`;
+        if (picker) picker.value = this.selectedDateKey;
+
+        const dayTasks = this.state.tasks
+          .filter(t => this.isTaskOnDate(t, this.selectedDateKey))
+          .sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
+
+        if (countEl) countEl.textContent = `${dayTasks.length} รายการ`;
+
+        if (dayTasks.length === 0) {
+          list.innerHTML = `<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:28px 12px;">ยังไม่มีแผนในวันนี้</div>`;
+          return;
+        }
+
+        const repeatLabels = { daily: 'ทุกวัน', weekdays: 'จ-ศ', weekends: 'ส-อา', custom: 'เลือกวันเอง' };
+        list.innerHTML = '';
+
+        dayTasks.forEach(t => {
+          const isDone = (t.doneDates || []).includes(this.selectedDateKey);
+          const isGoal = this.isBigGoal(t);
+          let repText = '';
+          if (t.repeat && t.repeat !== 'none') {
+            repText = (t.repeat === 'custom' && Array.isArray(t.customDays))
+              ? t.customDays.map(d => thaiWeekdaysShort[d]).join(',')
+              : (repeatLabels[t.repeat] || '');
+          }
+
+          const item = document.createElement('div');
+          item.className = 'task-item' + (isDone ? ' done' : '') + (isGoal ? ' is-big-goal' : '');
+          item.innerHTML = `
+            <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:140px;">
+              <input type="checkbox" ${isDone ? 'checked' : ''} onchange="app.toggleTaskDone('${t.id}', '${this.selectedDateKey}')">
+              <span style="width:7px;height:7px;border-radius:50%;background:${t.cat};flex-shrink:0;"></span>
+              <div style="display:flex;flex-direction:column;gap:1px;">
+                <span class="task-title" style="font-size:13px;font-weight:500;word-break:break-word;">${this.escapeHtml(t.title)}</span>
+                <span style="font-size:11px;color:var(--text-muted);">${t.time || '09:00'}${repText ? ' • ' + repText : ''}</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:2px;flex-shrink:0;">
+              ${isGoal && !isDone ? `<button class="icon-btn accent" onclick="app.openGoalFullscreen('${t.id}')" title="ขยายนับถอยหลัง">${ICONS.expand}</button>` : ''}
+              <button class="icon-btn" onclick="app.focusOnTask('${t.id}')" title="เริ่มโฟกัส">${ICONS.timer}</button>
+              <button class="icon-btn danger" onclick="app.deleteTask('${t.id}')" title="ลบ">${ICONS.trash}</button>
+            </div>
+          `;
+          list.appendChild(item);
+        });
+      },
+
+      addTask() {
+        const titleInput = document.getElementById('taskTitle');
+        const title = titleInput ? titleInput.value.trim() : '';
+        if (!title) return;
+        const time = document.getElementById('taskTime').value || '09:00';
+        const cat = document.getElementById('taskCat').value || '#fbbf24';
+        const repeat = document.getElementById('taskRepeat').value || 'none';
+
+        const newTask = {
+          id: 't_' + Date.now(),
+          title,
+          time,
+          cat,
+          repeat,
+          customDays: repeat === 'custom' ? [...this.selectedCustomDays] : [],
+          dateKey: this.selectedDateKey,
+          doneDates: []
+        };
+
+        this.state.tasks.push(newTask);
+        titleInput.value = '';
+        this.saveData();
+        this.renderCalendar();
+        this.renderTasks();
+        if (this.isBigGoal(newTask)) this.renderBigGoalBanner(newTask.id);
+      },
+
+      toggleTaskDone(id, dateKey) {
+        const t = this.state.tasks.find(x => x.id === id);
+        if (!t) return;
+        if (!Array.isArray(t.doneDates)) t.doneDates = [];
+        const idx = t.doneDates.indexOf(dateKey);
+        const wasBigGoalActive = this.isBigGoal(t) && !this.isBigGoalCompleted(t);
+
+        if (idx >= 0) t.doneDates.splice(idx, 1);
+        else t.doneDates.push(dateKey);
+
+        this.saveData();
+        this.renderCalendar();
+        this.renderTasks();
+
+        if (this.isBigGoal(t)) {
+          if (wasBigGoalActive && this.isBigGoalCompleted(t)) this.animateGoalExitAndRender(t.id);
+          else this.renderBigGoalBanner(t.id);
+        }
+      },
+
+      deleteTask(id) {
+        const t = this.state.tasks.find(x => x.id === id);
+        const wasBigGoal = this.isBigGoal(t);
+        this.state.tasks = this.state.tasks.filter(x => x.id !== id);
+        this.saveData();
+        this.renderCalendar();
+        this.renderTasks();
+        if (wasBigGoal) this.animateGoalExitAndRender(id);
+      },
+
+      focusOnTask(id) {
+        const item = this.state.tasks.find(x => x.id === id) || this.state.backlog.find(x => x.id === id);
+        if (!item) return;
+        this.state.activeTaskTitle = item.title;
+        this.state.activeTaskCat = item.cat || '#fbbf24';
+        this.setPhase('focus', true);
+        this.switchView('timer');
+      },
+
+      /* ==================== DAILY 24H TIMELINE ==================== */
+      minToTimeStr(totalMin) {
+        const clamped = Math.max(0, Math.min(1440, Math.round(totalMin)));
+        return `${String(Math.floor(clamped / 60)).padStart(2, '0')}:${String(clamped % 60).padStart(2, '0')}`;
+      },
+
+      timeStrToMin(str) {
+        if (!str || !str.includes(':')) return 0;
+        const [h, m] = str.split(':').map(Number);
+        return Math.max(0, Math.min(1440, (h || 0) * 60 + (m || 0)));
+      },
+
+      formatDurationThai(mins) {
+        const m = Math.max(0, Math.round(mins));
+        const h = Math.floor(m / 60);
+        const rem = m % 60;
+        if (h === 0) return `${rem} นาที`;
+        if (rem === 0) return `${h} ชม.`;
+        return `${h} ชม. ${rem} นาที`;
+      },
+
+      changeDailyDate(offsetDays) {
+        const d = new Date(this.dailyDateKey + 'T00:00:00');
+        d.setDate(d.getDate() + offsetDays);
+        this.dailyDateKey = this.toDateKey(d);
+        this.renderDailyTimeline(false);
+      },
+
+      selectDailyToday() {
+        this.dailyDateKey = this.toDateKey(new Date());
+        this.renderDailyTimeline(true);
+      },
+
+      pickDailyDate(dateKey) {
+        if (!dateKey) return;
+        this.dailyDateKey = dateKey;
+        this.renderDailyTimeline(false);
+      },
+
+      toggleDailyZoom() {
+        this.dailyPxPerMin = this.dailyPxPerMin === 1 ? 2 : 1;
+        const btn = document.getElementById('dailyZoomBtn');
+        if (btn) btn.textContent = this.dailyPxPerMin === 1 ? 'ซูม: ปกติ (1 ชม.)' : 'ซูม: ละเอียด (2 เท่า)';
+        this.renderDailyTimeline(false);
+      },
+
+      scrollDailyToNow() {
+        const scroller = document.getElementById('timelineScroll');
+        if (!scroller) return;
+        const now = new Date();
+        const nowMin = now.getHours() * 60 + now.getMinutes();
+        scroller.scrollTo({ top: Math.max(0, nowMin * this.dailyPxPerMin - 160), behavior: 'smooth' });
+      },
+
+      updateDailyNowIndicator() {
+        const line = document.getElementById('timelineNowLine');
+        const badge = document.getElementById('timelineNowBadge');
+        if (!line || !badge) return;
+
+        const todayKey = this.toDateKey(new Date());
+        const isToday = this.dailyDateKey === todayKey;
+        line.style.display = isToday ? 'block' : 'none';
+        badge.style.display = isToday ? 'block' : 'none';
+
+        if (isToday) {
+          const now = new Date();
+          const nowMin = now.getHours() * 60 + now.getMinutes();
+          const topPx = nowMin * this.dailyPxPerMin;
+          line.style.top = `${topPx}px`;
+          badge.style.top = `${topPx}px`;
+          badge.textContent = this.minToTimeStr(nowMin);
+        }
+
+        const liveEl = document.getElementById('liveActualBlock');
+        if (liveEl && this.state.running && this.sessionStartedAt && isToday) {
+          const sDate = new Date(this.sessionStartedAt);
+          const startMin = sDate.getHours() * 60 + sDate.getMinutes();
+          const now = new Date();
+          const nowMin = Math.max(startMin + 1, now.getHours() * 60 + now.getMinutes());
+          liveEl.style.top = `${startMin * this.dailyPxPerMin}px`;
+          liveEl.style.height = `${Math.max(24, (nowMin - startMin) * this.dailyPxPerMin)}px`;
+          const timeLbl = liveEl.querySelector('.tl-block-time');
+          if (timeLbl) timeLbl.textContent = `${this.minToTimeStr(startMin)} - ${this.minToTimeStr(nowMin)} (กำลังจับเวลา)`;
+        }
+      },
+
+      renderDailyTimeline(autoScroll = false) {
+        const dObj = new Date(this.dailyDateKey + 'T00:00:00');
+        const labelEl = document.getElementById('dailyDateLabel');
+        if (labelEl) {
+          labelEl.textContent = `วัน${thaiWeekdaysFull[dObj.getDay()]} ${dObj.getDate()} ${thaiMonths[dObj.getMonth()]} ${dObj.getFullYear()}`;
+        }
+        const picker = document.getElementById('dailyDatePicker');
+        if (picker) picker.value = this.dailyDateKey;
+
+        const pxPerMin = this.dailyPxPerMin;
+        const canvas = document.getElementById('timelineCanvas');
+        const gutter = document.getElementById('timelineGutter');
+        const planCol = document.getElementById('timelinePlanCol');
+        const actualCol = document.getElementById('timelineActualCol');
+        if (!canvas || !gutter || !planCol || !actualCol) return;
+
+        canvas.style.height = `${1440 * pxPerMin}px`;
+        gutter.innerHTML = '';
+        planCol.innerHTML = '';
+        actualCol.innerHTML = '';
+
+        for (let h = 0; h < 24; h++) {
+          const topPx = h * 60 * pxPerMin;
+          const lbl = document.createElement('div');
+          lbl.className = 'timeline-hour-label';
+          lbl.style.top = h === 0 ? '9px' : `${topPx}px`;
+          lbl.textContent = `${String(h).padStart(2, '0')}:00`;
+          gutter.appendChild(lbl);
+
+          [planCol, actualCol].forEach(col => {
+            const hrLine = document.createElement('div');
+            hrLine.className = 'timeline-hour-line';
+            hrLine.style.top = `${topPx}px`;
+            col.appendChild(hrLine);
+
+            const halfLine = document.createElement('div');
+            halfLine.className = 'timeline-half-line';
+            halfLine.style.top = `${(h * 60 + 30) * pxPerMin}px`;
+            col.appendChild(halfLine);
+          });
+        }
+
+        const plans = (this.state.dailyPlans[this.dailyDateKey] || []).slice().sort((a, b) => a.startMin - b.startMin);
+        let planTotalMin = 0;
+
+        plans.forEach(blk => {
+          const dur = Math.max(1, blk.endMin - blk.startMin);
+          planTotalMin += dur;
+          const heightPx = Math.max(22, dur * pxPerMin);
+          const isCompact = heightPx < 42;
+
+          const el = document.createElement('div');
+          el.className = 'tl-block' + (isCompact ? ' compact' : '');
+          el.style.top = `${blk.startMin * pxPerMin}px`;
+          el.style.height = `${heightPx}px`;
+          el.style.setProperty('--blk-color', blk.cat || '#a78bfa');
+          el.onclick = (e) => { e.stopPropagation(); this.openDailyBlockModal(blk.id); };
+
+          const timeRange = `${this.minToTimeStr(blk.startMin)}–${this.minToTimeStr(blk.endMin)}`;
+          el.innerHTML = isCompact
+            ? `<span class="tl-block-title" style="flex:1;">${this.escapeHtml(blk.title)}</span><span class="tl-block-time">${timeRange}</span><button class="tl-block-play" onclick="event.stopPropagation(); app.startTimerFromPlanBlock('${blk.id}')" title="เริ่มจับเวลา">${ICONS.play}</button>`
+            : `<div class="tl-block-top"><span class="tl-block-title">${this.escapeHtml(blk.title)}</span><button class="tl-block-play" onclick="event.stopPropagation(); app.startTimerFromPlanBlock('${blk.id}')">${ICONS.play} จับเวลา</button></div><div class="tl-block-time">${timeRange} (${this.formatDurationThai(dur)})</div>`;
+          planCol.appendChild(el);
+        });
+
+        const actuals = (this.state.dailyActuals[this.dailyDateKey] || []).slice().sort((a, b) => a.startMin - b.startMin);
+        let actualTotalMin = 0;
+
+        actuals.forEach(act => {
+          const dur = Math.max(1, act.endMin - act.startMin);
+          actualTotalMin += dur;
+          const heightPx = Math.max(22, dur * pxPerMin);
+          const isCompact = heightPx < 40;
+
+          const el = document.createElement('div');
+          el.className = 'tl-block actual' + (isCompact ? ' compact' : '');
+          el.style.top = `${act.startMin * pxPerMin}px`;
+          el.style.height = `${heightPx}px`;
+          el.style.setProperty('--blk-color', act.cat || '#a78bfa');
+          const timeRange = `${this.minToTimeStr(act.startMin)}–${this.minToTimeStr(act.endMin)}`;
+          el.innerHTML = isCompact
+            ? `<span class="tl-block-title" style="flex:1;">${this.escapeHtml(act.title)}</span><span class="tl-block-time">${timeRange}</span>`
+            : `<div class="tl-block-top"><span class="tl-block-title">${this.escapeHtml(act.title)}</span><button class="btn-sm" style="padding:1px 6px;font-size:10px;color:var(--danger);" onclick="event.stopPropagation(); app.deleteDailyActual('${act.id}')">ลบ</button></div><div class="tl-block-time">${timeRange} (${this.formatDurationThai(dur)})</div>`;
+          actualCol.appendChild(el);
+        });
+
+        const todayKey = this.toDateKey(new Date());
+        if (this.state.running && this.sessionStartedAt && this.dailyDateKey === todayKey && (this.state.phase === 'focus' || this.state.phase === 'custom')) {
+          const sDate = new Date(this.sessionStartedAt);
+          const startMin = sDate.getHours() * 60 + sDate.getMinutes();
+          const now = new Date();
+          const nowMin = Math.max(startMin + 1, now.getHours() * 60 + now.getMinutes());
+          const liveEl = document.createElement('div');
+          liveEl.id = 'liveActualBlock';
+          liveEl.className = 'tl-block actual live-actual';
+          liveEl.style.top = `${startMin * pxPerMin}px`;
+          liveEl.style.height = `${Math.max(26, (nowMin - startMin) * pxPerMin)}px`;
+          liveEl.onclick = () => this.switchView('timer');
+          liveEl.innerHTML = `<div class="tl-block-top"><span class="tl-block-title">${this.escapeHtml(this.state.activeTaskTitle || 'กำลังโฟกัส...')}</span></div><div class="tl-block-time">${this.minToTimeStr(startMin)} - ${this.minToTimeStr(nowMin)} (กำลังจับเวลา)</div>`;
+          actualCol.appendChild(liveEl);
+        }
+
+        document.getElementById('dailyPlanTotal').textContent = this.formatDurationThai(planTotalMin);
+        document.getElementById('dailyPlanCount').textContent = `(${plans.length})`;
+        document.getElementById('dailyActualTotal').textContent = this.formatDurationThai(actualTotalMin);
+        document.getElementById('dailyActualCount').textContent = `(${actuals.length})`;
+        const pct = planTotalMin > 0 ? Math.min(999, Math.round((actualTotalMin / planTotalMin) * 100)) : 0;
+        document.getElementById('dailyMatchPct').textContent = `${pct}%`;
+
+        this.updateDailyNowIndicator();
+
+        if (autoScroll) {
+          setTimeout(() => {
+            if (this.dailyDateKey === todayKey) this.scrollDailyToNow();
+            else {
+              const scroller = document.getElementById('timelineScroll');
+              if (scroller) scroller.scrollTop = 6 * 60 * pxPerMin;
+            }
+          }, 50);
+        }
+      },
+
+      onPlanTimelineClick(e) {
+        const col = document.getElementById('timelinePlanCol');
+        if (!col) return;
+        const rect = col.getBoundingClientRect();
+        const clickedMin = Math.max(0, Math.min(1435, Math.round((e.clientY - rect.top) / this.dailyPxPerMin)));
+        const startMin = Math.floor(clickedMin / 5) * 5;
+        this.openDailyBlockModal(null, startMin, Math.min(1439, startMin + 60));
+      },
+
+      selectDailyBlockCat(val) {
+        const input = document.getElementById('dailyBlockCat');
+        if (input) input.value = val;
+        document.querySelectorAll('#dailyBlockCatRow .cat-pill').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-cat') === val);
+        });
+      },
+
+      setDailyBlockDuration(mins) {
+        const startMin = this.timeStrToMin(document.getElementById('dailyBlockStart').value || '08:00');
+        document.getElementById('dailyBlockEnd').value = this.minToTimeStr(Math.min(1439, startMin + mins));
+      },
+
+      openDailyBlockModal(blockId = null, defaultStartMin = null, defaultEndMin = null) {
+        const plans = this.state.dailyPlans[this.dailyDateKey] || [];
+        const existing = blockId ? plans.find(b => b.id === blockId) : null;
+        document.getElementById('dailyBlockError').textContent = '';
+
+        if (existing) {
+          document.getElementById('dailyBlockModalTitle').textContent = 'แก้ไขบล็อกแผนรายวัน';
+          document.getElementById('dailyBlockId').value = existing.id;
+          document.getElementById('dailyBlockTitle').value = existing.title;
+          document.getElementById('dailyBlockStart').value = this.minToTimeStr(existing.startMin);
+          document.getElementById('dailyBlockEnd').value = this.minToTimeStr(existing.endMin);
+          this.selectDailyBlockCat(existing.cat || '#fbbf24');
+          document.getElementById('dailyBlockDeleteBtn').style.display = 'inline-flex';
+          document.getElementById('dailyBlockExportIcsBtn').style.display = 'inline-flex';
+          document.getElementById('dailyBlockStartTimerBtn').style.display = 'inline-flex';
+        } else {
+          document.getElementById('dailyBlockModalTitle').textContent = 'เพิ่มบล็อกแผนรายวัน';
+          document.getElementById('dailyBlockId').value = '';
+          document.getElementById('dailyBlockTitle').value = '';
+          const now = new Date();
+          const sMin = defaultStartMin !== null ? defaultStartMin : (now.getHours() * 60 + now.getMinutes());
+          const eMin = defaultEndMin !== null ? defaultEndMin : Math.min(1439, sMin + 60);
+          document.getElementById('dailyBlockStart').value = this.minToTimeStr(sMin);
+          document.getElementById('dailyBlockEnd').value = this.minToTimeStr(eMin);
+          this.selectDailyBlockCat('#fbbf24');
+          document.getElementById('dailyBlockDeleteBtn').style.display = 'none';
+          document.getElementById('dailyBlockExportIcsBtn').style.display = 'none';
+          document.getElementById('dailyBlockStartTimerBtn').style.display = 'none';
+        }
+
+        this.openModal('daily-block');
+        setTimeout(() => document.getElementById('dailyBlockTitle').focus(), 60);
+      },
+
+      saveDailyBlock() {
+        const id = document.getElementById('dailyBlockId').value;
+        const title = document.getElementById('dailyBlockTitle').value.trim();
+        const startMin = this.timeStrToMin(document.getElementById('dailyBlockStart').value);
+        const endMin = this.timeStrToMin(document.getElementById('dailyBlockEnd').value);
+        const cat = document.getElementById('dailyBlockCat').value || '#fbbf24';
+        const errEl = document.getElementById('dailyBlockError');
+
+        if (!title) { errEl.textContent = 'กรุณากรอกชื่อกิจกรรม'; return; }
+        if (endMin <= startMin) { errEl.textContent = 'เวลาสิ้นสุดต้องมากกว่าเวลาเริ่มต้น'; return; }
+
+        if (!this.state.dailyPlans[this.dailyDateKey]) this.state.dailyPlans[this.dailyDateKey] = [];
+        const list = this.state.dailyPlans[this.dailyDateKey];
+        if (id) {
+          const idx = list.findIndex(b => b.id === id);
+          if (idx >= 0) list[idx] = { ...list[idx], title, startMin, endMin, cat };
+        } else {
+          list.push({ id: 'dp_' + Date.now(), title, startMin, endMin, cat });
+        }
+
+        this.saveData();
+        this.closeModals();
+        this.renderDailyTimeline(false);
+      },
+
+      deleteDailyBlock() {
+        const id = document.getElementById('dailyBlockId').value;
+        if (!id || !this.state.dailyPlans[this.dailyDateKey]) return;
+        this.state.dailyPlans[this.dailyDateKey] = this.state.dailyPlans[this.dailyDateKey].filter(b => b.id !== id);
+        this.saveData();
+        this.closeModals();
+        this.renderDailyTimeline(false);
+      },
+
+      deleteDailyActual(id) {
+        if (!this.state.dailyActuals[this.dailyDateKey]) return;
+        this.state.dailyActuals[this.dailyDateKey] = this.state.dailyActuals[this.dailyDateKey].filter(a => a.id !== id);
+        this.saveData();
+        this.renderDailyTimeline(false);
+      },
+
+      startTimerFromCurrentBlock() {
+        const id = document.getElementById('dailyBlockId').value;
+        this.closeModals();
+        if (id) this.startTimerFromPlanBlock(id);
+      },
+
+      startTimerFromPlanBlock(blockId) {
+        const blk = (this.state.dailyPlans[this.dailyDateKey] || []).find(b => b.id === blockId);
+        if (!blk) return;
+        const durMin = Math.max(1, blk.endMin - blk.startMin);
+        this.state.activeTaskTitle = blk.title;
+        this.state.activeTaskCat = blk.cat || '#fbbf24';
+        this.state.settings.customSec = durMin * 60;
+        this.saveData();
+        this.setPhase('custom', true);
+        this.switchView('timer');
+        this.showSystemToast('ตั้งเวลาจากแผนรายวันแล้ว', `${blk.title} (${this.formatDurationThai(durMin)})`);
+      },
+
+      copyPreviousDayPlan() {
+        const d = new Date(this.dailyDateKey + 'T00:00:00');
+        d.setDate(d.getDate() - 1);
+        const prevKey = this.toDateKey(d);
+        const prevPlans = this.state.dailyPlans[prevKey] || [];
+        if (prevPlans.length === 0) {
+          this.showSystemToast('ไม่พบแผนเมื่อวาน', `วันที่ ${this.formatThaiDate(prevKey)} ยังไม่มีบล็อกแผน`);
+          return;
+        }
+        this.state.dailyPlans[this.dailyDateKey] = prevPlans.map((b, i) => ({ ...b, id: 'dp_' + Date.now() + '_' + i }));
+        this.saveData();
+        this.renderDailyTimeline(false);
+        this.showSystemToast('คัดลอกแผนสำเร็จ', `นำเข้า ${prevPlans.length} บล็อก จากเมื่อวาน`);
+      },
+
+      renderDailyTemplates() {
+        const container = document.getElementById('dailyTemplateList');
+        if (!container) return;
+        if (this.state.dailyTemplates.length === 0) {
+          container.innerHTML = `<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:24px;">ยังไม่มีเทมเพลตที่บันทึกไว้</div>`;
+          return;
+        }
+        container.innerHTML = '';
+        this.state.dailyTemplates.forEach(tpl => {
+          const totalMin = (tpl.blocks || []).reduce((acc, b) => acc + Math.max(1, b.endMin - b.startMin), 0);
+          const card = document.createElement('div');
+          card.className = 'tpl-card';
+          card.innerHTML = `
+            <div>
+              <div style="font-size:13.5px;font-weight:600;color:var(--text);">${this.escapeHtml(tpl.name)}</div>
+              <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${(tpl.blocks || []).length} บล็อก • รวม ${this.formatDurationThai(totalMin)}</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn-primary" style="padding:6px 12px;font-size:12px;" onclick="app.applyDailyTemplate('${tpl.id}')">นำมาใช้</button>
+              <button class="btn-sm" style="color:var(--danger);" onclick="app.deleteDailyTemplate('${tpl.id}')">ลบ</button>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      },
+
+      saveCurrentDayAsTemplate() {
+        const input = document.getElementById('newTemplateName');
+        const name = input ? input.value.trim() : '';
+        const currentBlocks = this.state.dailyPlans[this.dailyDateKey] || [];
+        if (!name) { this.showSystemToast('กรุณาตั้งชื่อเทมเพลต'); return; }
+        if (currentBlocks.length === 0) { this.showSystemToast('วันนี้ยังไม่มีแผนให้บันทึก'); return; }
+
+        this.state.dailyTemplates.unshift({
+          id: 'tpl_' + Date.now(),
+          name,
+          blocks: currentBlocks.map(b => ({ title: b.title, startMin: b.startMin, endMin: b.endMin, cat: b.cat }))
+        });
+        input.value = '';
+        this.saveData();
+        this.renderDailyTemplates();
+        this.showSystemToast('บันทึกเทมเพลตแล้ว', `บันทึก "${name}" เรียบร้อย`);
+      },
+
+      applyDailyTemplate(tplId) {
+        const tpl = this.state.dailyTemplates.find(t => t.id === tplId);
+        if (!tpl) return;
+        this.state.dailyPlans[this.dailyDateKey] = (tpl.blocks || []).map((b, i) => ({ ...b, id: 'dp_' + Date.now() + '_' + i }));
+        this.saveData();
+        this.closeModals();
+        this.renderDailyTimeline(false);
+        this.showSystemToast('ใช้เทมเพลตเรียบร้อย', `โหลด "${tpl.name}" แล้ว`);
+      },
+
+      deleteDailyTemplate(tplId) {
+        this.state.dailyTemplates = this.state.dailyTemplates.filter(t => t.id !== tplId);
+        this.saveData();
+        this.renderDailyTemplates();
+      },
+
+      /* ==================== NATIVE CALENDAR (.ICS) BRIDGE ==================== */
+      escapeICS(text) {
+        return String(text || '')
+          .replace(/\\/g, '\\\\')
+          .replace(/\n/g, '\\n')
+          .replace(/,/g, '\\,')
+          .replace(/;/g, '\\;');
+      },
+
+      formatICSLocalDateTime(dateKey, totalMin) {
+        const cleanDate = String(dateKey).replace(/-/g, '');
+        const clamped = Math.max(0, Math.min(1439, Math.round(totalMin)));
+        const hh = String(Math.floor(clamped / 60)).padStart(2, '0');
+        const mm = String(clamped % 60).padStart(2, '0');
+        return `${cleanDate}T${hh}${mm}00`;
+      },
+
+      downloadICSFile(events, filename) {
+        const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+        const lines = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Lock In Timer//Daily Schedule//TH',
+          'CALSCALE:GREGORIAN'
+        ];
+        events.forEach((ev, idx) => {
+          lines.push('BEGIN:VEVENT');
+          lines.push(`UID:${ev.id || ('evt_' + Date.now() + '_' + idx)}@lockintimer`);
+          lines.push(`DTSTAMP:${stamp}`);
+          lines.push(`DTSTART:${this.formatICSLocalDateTime(ev.dateKey, ev.startMin)}`);
+          lines.push(`DTEND:${this.formatICSLocalDateTime(ev.dateKey, ev.endMin)}`);
+          lines.push(`SUMMARY:${this.escapeICS(ev.title)}`);
+          lines.push('END:VEVENT');
+        });
+        lines.push('END:VCALENDAR');
+
+        const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      },
+
+      exportDailyICS() {
+        const plans = this.state.dailyPlans[this.dailyDateKey] || [];
+        if (plans.length === 0) {
+          this.showSystemToast('ยังไม่มีแผนในวันนี้', 'เพิ่มบล็อกแผนก่อนส่งเข้าปฏิทินในเครื่อง');
+          return;
+        }
+        const events = plans.map(b => ({ ...b, dateKey: this.dailyDateKey }));
+        this.downloadICSFile(events, `lockin_daily_${this.dailyDateKey}.ics`);
+        this.showSystemToast('สร้างไฟล์ปฏิทิน (.ics) แล้ว', 'เปิดไฟล์ที่ดาวน์โหลดเพื่อเพิ่มลงปฏิทินในเครื่องได้เลย');
+      },
+
+      exportSingleBlockICS() {
+        const id = document.getElementById('dailyBlockId').value;
+        const blk = (this.state.dailyPlans[this.dailyDateKey] || []).find(b => b.id === id);
+        if (!blk) return;
+        this.downloadICSFile([{ ...blk, dateKey: this.dailyDateKey }], `lockin_${this.dailyDateKey}_${this.minToTimeStr(blk.startMin).replace(':', '')}.ics`);
+        this.showSystemToast('สร้างไฟล์ปฏิทินแล้ว', `เปิดไฟล์เพื่อเพิ่ม "${blk.title}" ลงปฏิทินในเครื่อง`);
+      },
+
+      parseICSDateValue(rawVal) {
+        if (!rawVal) return null;
+        const clean = rawVal.trim();
+        const m = clean.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})?(Z)?$/);
+        if (!m) return null;
+        let dObj;
+        if (m[7] === 'Z') {
+          dObj = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)));
+        } else {
+          dObj = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0));
+        }
+        return {
+          dateKey: this.toDateKey(dObj),
+          min: dObj.getHours() * 60 + dObj.getMinutes()
+        };
+      },
+
+      importDailyICS(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const rawText = String(e.target.result || '').replace(/\r\n/g, '\n').replace(/\n[ \t]/g, '');
+            const eventBlocks = rawText.split('BEGIN:VEVENT').slice(1);
+            let importedCount = 0;
+            let firstDateKey = null;
+
+            eventBlocks.forEach((chunk, idx) => {
+              const body = chunk.split('END:VEVENT')[0] || '';
+              const summaryMatch = body.match(/^SUMMARY(?:;[^:]*)?:(.*)$/m);
+              const startMatch = body.match(/^DTSTART(?:;[^:]*)?:(.*)$/m);
+              const endMatch = body.match(/^DTEND(?:;[^:]*)?:(.*)$/m);
+              if (!summaryMatch || !startMatch) return;
+
+              const startInfo = this.parseICSDateValue(startMatch[1]);
+              if (!startInfo) return;
+              const endInfo = endMatch ? this.parseICSDateValue(endMatch[1]) : null;
+              const endMin = (endInfo && endInfo.dateKey === startInfo.dateKey && endInfo.min > startInfo.min)
+                ? endInfo.min
+                : Math.min(1439, startInfo.min + 60);
+
+              const title = summaryMatch[1].replace(/\\n/g, ' ').replace(/\\,/g, ',').replace(/\\;/g, ';').trim();
+              if (!title) return;
+
+              if (!this.state.dailyPlans[startInfo.dateKey]) this.state.dailyPlans[startInfo.dateKey] = [];
+              const exists = this.state.dailyPlans[startInfo.dateKey].some(
+                b => b.title === title && b.startMin === startInfo.min && b.endMin === endMin
+              );
+              if (!exists) {
+                this.state.dailyPlans[startInfo.dateKey].push({
+                  id: 'dp_ics_' + Date.now() + '_' + idx,
+                  title,
+                  startMin: startInfo.min,
+                  endMin,
+                  cat: '#38bdf8'
+                });
+                importedCount++;
+                if (!firstDateKey) firstDateKey = startInfo.dateKey;
+              }
+            });
+
+            if (importedCount > 0) {
+              if (!this.state.dailyPlans[this.dailyDateKey]?.length && firstDateKey) {
+                this.dailyDateKey = firstDateKey;
+              }
+              this.saveData();
+              this.renderDailyTimeline(false);
+              this.showSystemToast('นำเข้าปฏิทินสำเร็จ', `เพิ่ม ${importedCount} รายการลงตารางรายวันแล้ว`);
+            } else {
+              this.showSystemToast('ไม่พบรายการใหม่', 'ไฟล์ .ics ไม่มีกิจกรรมที่มีระบุเวลาเริ่ม-จบ');
+            }
+          } catch (err) {
+            this.showSystemToast('อ่านไฟล์ไม่สำเร็จ', 'กรุณาตรวจสอบว่าเป็นไฟล์ปฏิทิน .ics ที่ถูกต้อง');
+          }
+          event.target.value = '';
+        };
+        reader.readAsText(file);
+      },
+
+      recordActualSession(earnedMin) {
+        const now = new Date();
+        const todayKey = this.toDateKey(now);
+        const endMin = Math.max(1, now.getHours() * 60 + now.getMinutes());
+        let startMin = Math.max(0, endMin - Math.max(1, earnedMin));
+        if (this.sessionStartedAt) {
+          const sDate = new Date(this.sessionStartedAt);
+          if (this.toDateKey(sDate) === todayKey) startMin = sDate.getHours() * 60 + sDate.getMinutes();
+        }
+        const safeEnd = Math.min(1440, Math.max(startMin + 1, endMin));
+        if (!this.state.dailyActuals[todayKey]) this.state.dailyActuals[todayKey] = [];
+        this.state.dailyActuals[todayKey].push({
+          id: 'da_' + Date.now(),
+          title: this.state.activeTaskTitle || 'โฟกัสจับเวลา',
+          startMin,
+          endMin: safeEnd,
+          cat: this.state.activeTaskCat || '#a78bfa'
+        });
+      },
+
+      /* ==================== BACKLOG ==================== */
+      selectBacklogCategory(val) {
+        const input = document.getElementById('backlogCat');
+        if (input) input.value = val;
+        document.querySelectorAll('#backlogCatDots .backlog-cat-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-cat') === val);
+        });
+      },
+
+      addBacklogItem() {
+        const titleInput = document.getElementById('backlogTitle');
+        const title = titleInput ? titleInput.value.trim() : '';
+        if (!title) return;
+        const cat = document.getElementById('backlogCat').value || '#fbbf24';
+        this.state.backlog.unshift({ id: 'b_' + Date.now(), title, cat, done: false, createdAt: Date.now() });
+        titleInput.value = '';
+        this.saveData();
+        this.renderBacklog();
+      },
+
+      toggleBacklogDone(id) {
+        const item = this.state.backlog.find(x => x.id === id);
+        if (!item) return;
+        item.done = !item.done;
+        this.saveData();
+        this.renderBacklog();
+      },
+
+      scheduleBacklogToSelectedDate(id) {
+        const item = this.state.backlog.find(x => x.id === id);
+        if (!item) return;
+        const newTask = {
+          id: 't_' + Date.now(),
+          title: item.title,
+          time: '09:00',
+          cat: item.cat,
+          repeat: 'none',
+          dateKey: this.selectedDateKey,
+          doneDates: item.done ? [this.selectedDateKey] : []
+        };
+        this.state.tasks.push(newTask);
+        this.state.backlog = this.state.backlog.filter(x => x.id !== id);
+        this.saveData();
+        this.renderCalendar();
+        this.renderTasks();
+        this.renderBacklog();
+        if (this.isBigGoal(newTask)) this.renderBigGoalBanner(newTask.id);
+        this.showSystemToast('ย้ายลงปฏิทินแล้ว', `กำหนดไว้ในวันที่ ${this.formatThaiDate(this.selectedDateKey)}`);
+      },
+
+      deleteBacklogItem(id) {
+        this.state.backlog = this.state.backlog.filter(x => x.id !== id);
+        this.saveData();
+        this.renderBacklog();
+      },
+
+      clearCompletedBacklog() {
+        this.state.backlog = this.state.backlog.filter(x => !x.done);
+        this.saveData();
+        this.renderBacklog();
+      },
+
+      renderBacklog() {
+        const list = document.getElementById('backlogList');
+        const badge = document.getElementById('backlogCountBadge');
+        const clearBtn = document.getElementById('clearDoneBacklogBtn');
+        if (!list) return;
+
+        const pendingCount = this.state.backlog.filter(x => !x.done).length;
+        const doneCount = this.state.backlog.filter(x => x.done).length;
+        if (badge) badge.textContent = `${pendingCount} รายการ`;
+        if (clearBtn) clearBtn.style.display = doneCount > 0 ? 'inline-flex' : 'none';
+
+        if (this.state.backlog.length === 0) {
+          list.innerHTML = `<div style="grid-column:1/-1;color:var(--text-muted);font-size:13px;text-align:center;padding:18px 12px;">ไม่มีงานค้าง</div>`;
+          return;
+        }
+
+        const sorted = [...this.state.backlog].sort((a, b) => Number(a.done) - Number(b.done) || (b.createdAt - a.createdAt));
+        list.innerHTML = '';
+
+        sorted.forEach(item => {
+          const el = document.createElement('div');
+          el.className = 'backlog-item' + (item.done ? ' done' : '');
+          el.innerHTML = `
+            <div style="display:flex;align-items:center;gap:9px;flex:1;min-width:130px;">
+              <input type="checkbox" ${item.done ? 'checked' : ''} onchange="app.toggleBacklogDone('${item.id}')">
+              <span style="width:7px;height:7px;border-radius:50%;background:${item.cat};flex-shrink:0;"></span>
+              <span class="backlog-item-title" style="font-size:13px;word-break:break-word;">${this.escapeHtml(item.title)}</span>
+            </div>
+            <div style="display:flex;gap:2px;flex-shrink:0;">
+              <button class="icon-btn" onclick="app.scheduleBacklogToSelectedDate('${item.id}')" title="ย้ายลงวันที่เลือก">${ICONS.calAdd}</button>
+              <button class="icon-btn" onclick="app.focusOnTask('${item.id}')" title="เริ่มโฟกัส">${ICONS.timer}</button>
+              <button class="icon-btn danger" onclick="app.deleteBacklogItem('${item.id}')" title="ลบ">${ICONS.trash}</button>
+            </div>
+          `;
+          list.appendChild(el);
+        });
+      },
+
+      /* ==================== BIG GOAL COUNTDOWN ==================== */
+      isBigGoal(task) {
+        return !!task && (task.cat === '#a78bfa' || task.cat === '#a855f7' || task.cat === '#bf5af2');
+      },
+
+      isBigGoalCompleted(task) {
+        return !!task && Array.isArray(task.doneDates) && task.doneDates.includes(task.dateKey);
+      },
+
+      getBigGoals() {
+        return this.state.tasks
+          .filter(t => this.isBigGoal(t) && !this.isBigGoalCompleted(t))
+          .sort((a, b) => String(a.dateKey || '').localeCompare(String(b.dateKey || '')));
+      },
+
+      calcDaysRemaining(dateKey) {
+        const now = new Date();
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const [y, m, d] = String(dateKey || this.toDateKey(now)).split('-').map(Number);
+        const diffDays = Math.round((new Date(y, (m || 1) - 1, d || 1) - todayStart) / 86400000);
+        if (diffDays > 0) return { num: String(diffDays), label: 'วันที่เหลือ' };
+        if (diffDays === 0) return { num: '0', label: 'ถึงกำหนดวันนี้' };
+        return { num: String(Math.abs(diffDays)), label: 'เลยกำหนด (วัน)' };
+      },
+
+      formatThaiDate(dateKey) {
+        const [y, m, d] = String(dateKey || this.toDateKey(new Date())).split('-').map(Number);
+        return `${d} ${thaiMonths[(m || 1) - 1]} ${y}`;
+      },
+
+      renderBigGoalBanner(enteringId = null) {
+        const container = document.getElementById('bigGoalBannerContainer');
+        if (!container) return;
+        const goals = this.getBigGoals();
+
+        if (goals.length === 0) {
+          container.innerHTML = '';
+          return;
+        }
+
+        const cardsHtml = goals.map(g => {
+          const cd = this.calcDaysRemaining(g.dateKey);
+          const enterClass = enteringId && g.id === enteringId ? ' entering' : '';
+          return `
+            <div class="goal-hero-card${enterClass}" data-goal-id="${g.id}">
+              <div class="goal-hero-left">
+                <div>
+                  <div class="goal-tag-row">
+                    <span class="goal-badge">${ICONS.target} เป้าหมายใหญ่</span>
+                    <span class="goal-target-date">${this.formatThaiDate(g.dateKey)}</span>
+                  </div>
+                  <div class="goal-hero-title" style="margin-top:8px;">${this.escapeHtml(g.title)}</div>
+                </div>
+                <div class="goal-hero-actions">
+                  <button class="btn-primary" onclick="app.openGoalFullscreen('${g.id}')">${ICONS.expand} เต็มจอ</button>
+                  <button class="btn-sm" onclick="app.focusOnTask('${g.id}')">${ICONS.timer} โฟกัส</button>
+                </div>
+              </div>
+              <div class="day-counter-hero">
+                <div class="day-counter-num">${cd.num}</div>
+                <div class="day-counter-label">${cd.label}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.innerHTML = `<div class="goals-hero-grid">${cardsHtml}</div>`;
+      },
+
+      animateGoalExitAndRender(id) {
+        const card = document.querySelector(`.goal-hero-card[data-goal-id="${id}"]`);
+        if (card) {
+          card.classList.add('exiting');
+          setTimeout(() => this.renderBigGoalBanner(), 320);
+        } else {
+          this.renderBigGoalBanner();
+        }
+      },
+
+      selectTaskCategory(val) {
+        const input = document.getElementById('taskCat');
+        if (input) input.value = val;
+        document.querySelectorAll('#catPillsRow .cat-pill').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-cat') === val);
+        });
+        document.getElementById('taskFormBox').classList.toggle('goal-mode', val === '#a78bfa');
+      },
+
+      selectRepeatMode(mode) {
+        const input = document.getElementById('taskRepeat');
+        if (input) input.value = mode;
+        document.querySelectorAll('#repeatPillsRow .repeat-pill').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-repeat') === mode);
+        });
+        const picker = document.getElementById('customDaysPicker');
+        if (picker) picker.classList.toggle('open', mode === 'custom');
+      },
+
+      toggleCustomWeekday(dayIdx) {
+        const idx = this.selectedCustomDays.indexOf(dayIdx);
+        if (idx >= 0) {
+          if (this.selectedCustomDays.length > 1) this.selectedCustomDays.splice(idx, 1);
+        } else {
+          this.selectedCustomDays.push(dayIdx);
+          this.selectedCustomDays.sort((a, b) => a - b);
+        }
+        document.querySelectorAll('#customDaysPicker .weekday-toggle').forEach(btn => {
+          btn.classList.toggle('active', this.selectedCustomDays.includes(Number(btn.getAttribute('data-day'))));
+        });
+      },
+
+      jumpSelectedDate(offsetDays) {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        this.calDate = new Date(d.getFullYear(), d.getMonth(), 1);
+        this.selectedDateKey = this.toDateKey(d);
+        this.renderCalendar();
+        this.renderTasks();
+      },
+
+      pickExactDate(dateKey) {
+        if (!dateKey) return;
+        const [y, m, d] = dateKey.split('-').map(Number);
+        if (!y || !m || !d) return;
+        this.calDate = new Date(y, m - 1, 1);
+        this.selectedDateKey = dateKey;
+        this.renderCalendar();
+        this.renderTasks();
+      },
+
+      openGoalFullscreen(id) {
+        const g = this.getBigGoals().find(x => x.id === id);
+        if (!g) return;
+        this.fullscreenGoalId = id;
+        const cd = this.calcDaysRemaining(g.dateKey);
+        document.getElementById('fsGoalTitle').textContent = g.title;
+        document.getElementById('fsGoalDate').textContent = `กำหนดเป้าหมาย: ${this.formatThaiDate(g.dateKey)}`;
+        document.getElementById('fsDays').textContent = cd.num;
+        document.getElementById('fsDayLabel').textContent = cd.label;
+        document.getElementById('goalFullscreenOverlay').classList.add('open');
+      },
+
+      closeGoalFullscreen() {
+        this.fullscreenGoalId = null;
+        document.getElementById('goalFullscreenOverlay').classList.remove('open');
+      },
+
+      startFocusFromFullscreenGoal() {
+        const id = this.fullscreenGoalId;
+        this.closeGoalFullscreen();
+        if (id) this.focusOnTask(id);
+      },
+
+      /* ==================== AUDIO ==================== */
+      playSmoothChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          [261.63, 392.00, 523.25].forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            const gainNode = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now);
+            gainNode.gain.setValueAtTime(0.0001, now);
+            gainNode.gain.linearRampToValueAtTime([0.055, 0.035, 0.022][idx], now + 0.09);
+            gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+            osc.connect(gainNode);
+            gainNode.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 1.85);
+          });
+          setTimeout(() => { if (ctx.state !== 'closed') ctx.close().catch(() => {}); }, 2000);
+        } catch (e) {}
+      },
+
+      /* ==================== TIMER & FONT ==================== */
+      setFont(fontKey) {
+        if (!FONT_MAP[fontKey]) fontKey = 'default';
+        this.state.settings.fontKey = fontKey;
+        this.applyFontToDOM(fontKey);
+        this.saveData();
+      },
+
+      applyFontToDOM(fontKey) {
+        document.documentElement.style.setProperty('--timer-font', FONT_MAP[fontKey] || FONT_MAP.default);
+        document.body.setAttribute('data-font', fontKey);
+        document.querySelectorAll('#fontPickerGrid .font-card').forEach(card => {
+          card.classList.toggle('active', card.getAttribute('data-font') === fontKey);
+        });
+      },
+
+      toDateKey(d) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      },
+
+      formatTimeParts(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const hrs = String(Math.floor(s / 3600));
+        const mins = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+        const secs = String(s % 60).padStart(2, '0');
+        return { full: `${hrs}:${mins}:${secs}`, digits: [hrs, mins[0], mins[1], secs[0], secs[1]] };
+      },
+
+      updateDisplay() {
+        const { full, digits } = this.formatTimeParts(this.state.remainingSec);
+        document.title = this.state.running ? `${full} - Lock In Timer` : 'Lock In Timer';
+
+        const mtTime = document.getElementById('miniTimerTime');
+        const mtDot = document.getElementById('miniTimerDot');
+        const mtBtn = document.getElementById('miniTimerToggle');
+        if (mtTime) mtTime.textContent = full;
+        if (mtDot) mtDot.classList.toggle('pulsing', this.state.running);
+        if (mtBtn) mtBtn.innerHTML = this.state.running ? ICONS.pause : ICONS.play;
+
+        for (let i = 0; i < 5; i++) {
+          const el = document.getElementById(`d${i}`);
+          if (!el) continue;
+          if (el.textContent !== digits[i]) {
+            el.textContent = digits[i];
+            if (this.state.settings.smoothTick !== false && this.state.running) {
+              el.classList.remove('smooth-change');
+              void el.offsetWidth;
+              el.classList.add('smooth-change');
+            }
+          }
+        }
+
+        const maxR = this.state.settings.maxRounds || 4;
+        const dotsEl = document.getElementById('pomoDots');
+        if (dotsEl) {
+          dotsEl.innerHTML = '';
+          for (let i = 1; i <= maxR; i++) {
+            const d = document.createElement('div');
+            d.className = 'pomo-dot' + (i < this.state.round ? ' done' : (i === this.state.round ? ' active' : ''));
+            dotsEl.appendChild(d);
+          }
+        }
+        const rText = document.getElementById('pomoRoundText');
+        if (rText) rText.textContent = `รอบ ${this.state.round}/${maxR}`;
+      },
+
+      setPhase(phase, resetRun = true) {
+        if (resetRun) this.pauseTimer();
+        this.state.phase = phase;
+        this.state.remainingSec = phase === 'custom'
+          ? (this.state.settings.customSec || 1500)
+          : (this.state.settings[phase] || 25) * 60;
+
+        document.querySelectorAll('.mode-btn').forEach((btn, idx) => {
+          btn.classList.toggle('active', ['focus', 'short', 'long', 'custom'][idx] === phase);
+        });
+        const lbl = document.getElementById('statusLabel');
+        if (lbl) lbl.textContent = this.state.activeTaskTitle ? `รายการ: ${this.state.activeTaskTitle}` : 'พร้อมเริ่ม';
+        this.updateDisplay();
+      },
+
+      toggleTimer() {
+        if (this.state.running) this.pauseTimer();
+        else this.startTimer();
+      },
+
+      startTimer() {
+        this.state.running = true;
+        if (!this.sessionStartedAt) this.sessionStartedAt = Date.now();
+        this.state.endTime = Date.now() + this.state.remainingSec * 1000;
+        const btn = document.getElementById('startBtn');
+        if (btn) { btn.textContent = 'หยุดชั่วคราว'; btn.classList.add('running'); }
+        const lbl = document.getElementById('statusLabel');
+        if (lbl) lbl.textContent = this.state.activeTaskTitle ? `กำลังโฟกัส: ${this.state.activeTaskTitle}` : 'กำลังโฟกัส...';
+        this.updateDisplay();
+        if (this.state.currentView === 'daily') this.renderDailyTimeline(false);
+
+        clearInterval(this.timerInterval);
+        this.timerInterval = setInterval(() => {
+          const diff = Math.round((this.state.endTime - Date.now()) / 1000);
+          if (diff <= 0) {
+            this.state.remainingSec = 0;
+            this.updateDisplay();
+            this.completeSession(false);
+          } else if (diff !== this.state.remainingSec) {
+            this.state.remainingSec = diff;
+            this.updateDisplay();
+          }
+        }, 100);
+      },
+
+      pauseTimer() {
+        this.state.running = false;
+        clearInterval(this.timerInterval);
+        const btn = document.getElementById('startBtn');
+        if (btn) { btn.textContent = 'เริ่ม'; btn.classList.remove('running'); }
+        const lbl = document.getElementById('statusLabel');
+        if (lbl) lbl.textContent = 'หยุดชั่วคราว';
+        this.updateDisplay();
+      },
+
+      resetTimer() {
+        this.sessionStartedAt = null;
+        this.setPhase(this.state.phase, true);
+      },
+
+      skipPhase() { this.completeSession(true); },
+
+      completeSession(skipped = false) {
+        this.pauseTimer();
+        if (!skipped && this.state.settings.sound) this.playSmoothChime();
+
+        if (!skipped && (this.state.phase === 'focus' || this.state.phase === 'custom')) {
+          const earnedMin = this.state.phase === 'custom'
+            ? Math.max(1, Math.round((this.state.settings.customSec || 1500) / 60))
+            : (this.state.settings.focus || 25);
+          const today = this.toDateKey(new Date());
+          this.state.stats.history[today] = (this.state.stats.history[today] || 0) + earnedMin;
+          this.recordActualSession(earnedMin);
+          this.saveData();
+          this.renderStats();
+          if (this.state.currentView === 'daily') this.renderDailyTimeline(false);
+          this.showSystemToast('โฟกัสครบเวลาแล้ว', `บันทึกเวลา ${earnedMin} นาทีเรียบร้อย`);
+        }
+        this.sessionStartedAt = null;
+
+        const maxR = this.state.settings.maxRounds || 4;
+        if (this.state.phase === 'focus') {
+          if (this.state.round >= maxR) { this.state.round = 1; this.setPhase('long', true); }
+          else { this.state.round += 1; this.setPhase('short', true); }
+        } else {
+          this.setPhase('focus', true);
+        }
+
+        if (!skipped && this.state.settings.autoStart) this.startTimer();
+      },
+
+      /* ==================== SETTINGS ==================== */
+      syncSettingsToInputs() {
+        const s = this.state.settings;
+        const cSec = s.customSec || 1500;
+        document.getElementById('customHrs').value = Math.floor(cSec / 3600);
+        document.getElementById('customMins').value = Math.floor((cSec % 3600) / 60);
+        document.getElementById('customSecs').value = cSec % 60;
+        document.getElementById('setFocusMin').value = s.focus || 25;
+        document.getElementById('setShortMin').value = s.short || 5;
+        document.getElementById('setLongMin').value = s.long || 15;
+        document.getElementById('setMaxRounds').value = s.maxRounds || 4;
+        document.getElementById('setAutoStart').checked = !!s.autoStart;
+        document.getElementById('setSoundOn').checked = s.sound !== false;
+        document.getElementById('setSmoothTick').checked = s.smoothTick !== false;
+        this.applyFontToDOM(s.fontKey || 'default');
+      },
+
+      applyQuickPreset(h, m, s) {
+        document.getElementById('customHrs').value = h;
+        document.getElementById('customMins').value = m;
+        document.getElementById('customSecs').value = s;
+        this.useCustomTimerNow();
+      },
+
+      useCustomTimerNow() {
+        const h = Math.max(0, parseInt(document.getElementById('customHrs').value) || 0);
+        const m = Math.max(0, parseInt(document.getElementById('customMins').value) || 0);
+        const s = Math.max(0, parseInt(document.getElementById('customSecs').value) || 0);
+        this.state.settings.customSec = Math.max(1, h * 3600 + m * 60 + s);
+        this.saveData();
+        this.setPhase('custom', true);
+        this.closeModals();
+      },
+
+      saveSettings() {
+        const h = Math.max(0, parseInt(document.getElementById('customHrs').value) || 0);
+        const m = Math.max(0, parseInt(document.getElementById('customMins').value) || 0);
+        const s = Math.max(0, parseInt(document.getElementById('customSecs').value) || 0);
+        this.state.settings.customSec = Math.max(1, h * 3600 + m * 60 + s);
+        this.state.settings.focus = Math.max(1, parseInt(document.getElementById('setFocusMin').value) || 25);
+        this.state.settings.short = Math.max(1, parseInt(document.getElementById('setShortMin').value) || 5);
+        this.state.settings.long = Math.max(1, parseInt(document.getElementById('setLongMin').value) || 15);
+        this.state.settings.maxRounds = Math.max(1, parseInt(document.getElementById('setMaxRounds').value) || 4);
+        this.state.settings.autoStart = document.getElementById('setAutoStart').checked;
+        this.state.settings.sound = document.getElementById('setSoundOn').checked;
+        this.state.settings.smoothTick = document.getElementById('setSmoothTick').checked;
+        this.saveData();
+        this.setPhase(this.state.phase, true);
+        this.closeModals();
+      },
+
+      /* ==================== MONTHLY STATS ==================== */
+      changeStatsMonth(deltaMonths) {
+        this.statsDate = new Date(this.statsDate.getFullYear(), this.statsDate.getMonth() + deltaMonths, 1);
+        this.renderStats();
+      },
+
+      resetStatsMonthToday() {
+        const now = new Date();
+        this.statsDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        this.renderStats();
+      },
+
+      renderStats() {
+        const year = this.statsDate.getFullYear();
+        const month = this.statsDate.getMonth();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const history = this.state.stats.history || {};
+        const todayKey = this.toDateKey(new Date());
+
+        const titleEl = document.getElementById('statsMonthTitle');
+        if (titleEl) titleEl.textContent = `${thaiMonths[month]} ${year}`;
+
+        const dailyValues = [];
+        let monthTotal = 0, activeDays = 0, peakVal = 0;
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const val = Number(history[key] || 0);
+          dailyValues.push({ day: d, key, val });
+          monthTotal += val;
+          if (val > 0) activeDays++;
+          if (val > peakVal) peakVal = val;
+        }
+
+        const todayMin = Number(history[todayKey] || 0);
+        const avg = activeDays > 0 ? Math.round(monthTotal / activeDays) : 0;
+
+        const elToday = document.getElementById('statTodayMin');
+        const elTotal = document.getElementById('statMonthTotal');
+        const elAvg = document.getElementById('statMonthAvg');
+        const elPeak = document.getElementById('statMonthPeak');
+        if (elToday) elToday.textContent = todayMin.toLocaleString();
+        if (elTotal) elTotal.textContent = monthTotal.toLocaleString();
+        if (elAvg) elAvg.textContent = avg.toLocaleString();
+        if (elPeak) elPeak.textContent = peakVal.toLocaleString();
+
+        const container = document.getElementById('lineChartContainer');
+        if (!container) return;
+
+        const firstWeekday = new Date(year, month, 1).getDay();
+        const getLevel = (val) => {
+          if (val <= 0) return 0;
+          if (val < 30) return 1;
+          if (val < 60) return 2;
+          if (val < 120) return 3;
+          return 4;
+        };
+
+        let cellsHtml = '';
+        for (let i = 0; i < firstWeekday; i++) {
+          cellsHtml += `<div class="heatmap-cell empty"></div>`;
+        }
+
+        dailyValues.forEach(item => {
+          const lvl = getLevel(item.val);
+          const isToday = item.key === todayKey ? ' is-today' : '';
+          const tip = `วันที่ ${item.day} ${thaiMonths[month]} ${year}: ${item.val} นาที`;
+          cellsHtml += `
+            <div class="heatmap-cell lvl-${lvl}${isToday}"
+              onmouseenter="document.getElementById('chartHoverInfo').textContent='${tip}'"
+              onclick="document.getElementById('chartHoverInfo').textContent='${tip}'; this.parentNode.querySelectorAll('.heatmap-cell.active').forEach(el=>el.classList.remove('active')); this.classList.add('active');">
+              <span class="heatmap-day">${item.day}</span>
+              ${item.val > 0 ? `<span class="heatmap-min">${item.val}น.</span>` : ''}
+            </div>
+          `;
+        });
+
+        container.innerHTML = `
+          <div class="heatmap-weekdays">
+            <div>อา</div><div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div>ส</div>
+          </div>
+          <div class="heatmap-grid">${cellsHtml}</div>
+          <div class="heatmap-legend">
+            <span>น้อย</span>
+            <span class="legend-swatch" style="background:#141418;"></span>
+            <span class="legend-swatch" style="background:rgba(139,92,246,0.22);"></span>
+            <span class="legend-swatch" style="background:rgba(139,92,246,0.44);"></span>
+            <span class="legend-swatch" style="background:rgba(139,92,246,0.72);"></span>
+            <span class="legend-swatch" style="background:#8b5cf6;"></span>
+            <span>มาก</span>
+          </div>
+        `;
+      },
+
+      /* ==================== MODALS ==================== */
+      openModal(name) {
+        this.closeModals();
+        if (name === 'settings') this.syncSettingsToInputs();
+        if (name === 'stats') this.renderStats();
+        if (name === 'daily-templates') this.renderDailyTemplates();
+        const modal = document.getElementById(`modal-${name}`);
+        if (modal) modal.classList.add('open');
+      },
+
+      closeModals() {
+        document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+      },
+
+      closeOnBackdrop(e) {
+        if (e.target && e.target.classList.contains('modal-backdrop')) this.closeModals();
+      },
+
+      /* ==================== STORAGE & CLOUD SYNC ==================== */
+      getPersistPayload() {
+        return {
+          settings: this.state.settings,
+          tasks: this.state.tasks,
+          backlog: this.state.backlog,
+          dailyPlans: this.state.dailyPlans,
+          dailyActuals: this.state.dailyActuals,
+          dailyTemplates: this.state.dailyTemplates,
+          stats: this.state.stats,
+          updatedAt: this.state.updatedAt
+        };
+      },
+
+      applyLoadedData(data) {
+        if (!data || typeof data !== 'object') return;
+        if (data.settings) this.state.settings = { ...this.state.settings, ...data.settings };
+        if (data.tasks) this.state.tasks = data.tasks;
+        if (data.backlog) this.state.backlog = data.backlog;
+        if (data.dailyPlans) this.state.dailyPlans = data.dailyPlans;
+        if (data.dailyActuals) this.state.dailyActuals = data.dailyActuals;
+        if (data.dailyTemplates) this.state.dailyTemplates = data.dailyTemplates;
+        if (data.stats) this.state.stats = data.stats;
+        if (data.updatedAt) this.state.updatedAt = data.updatedAt;
+      },
+
+      refreshAllViews() {
+        this.sanitizeState();
+        this.syncSettingsToInputs();
+        this.renderCalendar();
+        this.renderTasks();
+        this.renderBacklog();
+        this.renderDailyTimeline(false);
+        this.renderBigGoalBanner();
+        this.renderStats();
+      },
+
+      saveData() {
+        this.state.updatedAt = Date.now();
+        this.saveLocal();
+        if (this.cloud.url && this.cloud.key) this.pushToCloud();
+      },
+
+      saveLocal() {
+        try { localStorage.setItem('lockin_data_v3', JSON.stringify(this.getPersistPayload())); } catch (e) {}
+      },
+
+      loadLocal() {
+        try {
+          const raw = localStorage.getItem('lockin_data_v3') || localStorage.getItem('lockin_data_v2');
+          if (raw) this.applyLoadedData(JSON.parse(raw));
+        } catch (e) {}
+      },
+
+      setSyncStatus(mode, text) {
+        const dot = document.getElementById('syncDot');
+        const txt = document.getElementById('syncStatusText');
+        if (dot) dot.className = 'sync-dot' + (mode ? ' ' + mode : '');
+        if (txt && text) txt.textContent = text;
+      },
+
+      loadCloudConfig() {
+        try {
+          const raw = localStorage.getItem('lockin_cloud_cfg');
+          if (!raw) return;
+          const cfg = JSON.parse(raw);
+          this.cloud.url = (cfg.url || '').replace(/\/+$/, '');
+          this.cloud.key = (cfg.key || '').trim();
+          const urlEl = document.getElementById('cloudDbUrl');
+          const keyEl = document.getElementById('cloudRoomKey');
+          if (urlEl) urlEl.value = this.cloud.url;
+          if (keyEl) keyEl.value = this.cloud.key;
+          if (this.cloud.url && this.cloud.key) this.pullFromCloud(false);
+        } catch (e) {}
+      },
+
+      saveCloudConfig() {
+        const url = (document.getElementById('cloudDbUrl').value || '').trim().replace(/\/+$/, '');
+        const key = (document.getElementById('cloudRoomKey').value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+        const msg = document.getElementById('cloudMsg');
+        if (!url || !key) {
+          if (msg) { msg.style.color = 'var(--danger)'; msg.textContent = 'กรุณากรอก URL และรหัสซิงก์ให้ครบถ้วน'; }
+          return;
+        }
+        this.cloud = { url, key };
+        localStorage.setItem('lockin_cloud_cfg', JSON.stringify(this.cloud));
+        if (msg) { msg.style.color = 'var(--amber)'; msg.textContent = 'กำลังเชื่อมต่อและซิงก์...'; }
+        this.pullFromCloud(true);
+      },
+
+      async pushToCloud() {
+        if (!this.cloud.url || !this.cloud.key) return;
+        this.setSyncStatus('syncing', 'กำลังซิงก์...');
+        try {
+          const res = await fetch(`${this.cloud.url}/lockin_rooms/${encodeURIComponent(this.cloud.key)}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(this.getPersistPayload())
+          });
+          this.setSyncStatus(res.ok ? 'online' : '', res.ok ? 'ซิงก์แล้ว' : 'ซิงก์ล้มเหลว');
+        } catch (e) {
+          this.setSyncStatus('', 'ออฟไลน์');
+        }
+      },
+
+      async pullFromCloud(manual = false) {
+        if (!this.cloud.url || !this.cloud.key) return;
+        const msg = document.getElementById('cloudMsg');
+        this.setSyncStatus('syncing', 'กำลังดึงข้อมูล...');
+        try {
+          const res = await fetch(`${this.cloud.url}/lockin_rooms/${encodeURIComponent(this.cloud.key)}.json`);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const remote = await res.json();
+          if (remote && (remote.updatedAt || 0) > (this.state.updatedAt || 0)) {
+            this.applyLoadedData(remote);
+            this.saveLocal();
+            this.refreshAllViews();
+          } else if ((this.state.updatedAt || 0) > ((remote && remote.updatedAt) || 0)) {
+            await this.pushToCloud();
+          }
+          this.setSyncStatus('online', 'ซิงก์แล้ว');
+          if (manual && msg) { msg.style.color = 'var(--green)'; msg.textContent = 'เชื่อมต่อและซิงก์ข้อมูลสำเร็จ!'; }
+        } catch (e) {
+          this.setSyncStatus('', 'เชื่อมต่อไม่ได้');
+          if (manual && msg) { msg.style.color = 'var(--danger)'; msg.textContent = 'เชื่อมต่อไม่สำเร็จ กรุณาตรวจสอบ URL หรือสิทธิ์ของ Firebase'; }
+        }
+      },
+
+      exportJSON() {
+        const payload = { ...this.getPersistPayload(), updatedAt: Date.now() };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `lockin_backup_${this.toDateKey(new Date())}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      },
+
+      importJSON(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            this.applyLoadedData(JSON.parse(e.target.result));
+            this.saveData();
+            this.refreshAllViews();
+            this.closeModals();
+            this.showSystemToast('นำเข้าข้อมูลสำเร็จ', 'โหลดข้อมูลสำรองเรียบร้อยแล้ว');
+          } catch (err) {
+            this.showSystemToast('ไฟล์ไม่ถูกต้อง', 'กรุณาเลือกไฟล์ .json ที่ส่งออกจากระบบ');
+          }
+        };
+        reader.readAsText(file);
+      }
+    };
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', () => app.init());
+    } else {
+      app.init();
+    }
+  </script>
+
+  <!-- PWA Standalone Safe-Area & Install Pill -->
+  <style>
+    @media all and (display-mode: standalone) {
+      .app-shell {
+        padding-top: max(20px, env(safe-area-inset-top));
+        padding-bottom: max(104px, calc(84px + env(safe-area-inset-bottom)));
+      }
+      @media (max-width: 640px) {
+        .app-shell {
+          padding-top: max(14px, env(safe-area-inset-top));
+          padding-bottom: max(110px, calc(90px + env(safe-area-inset-bottom)));
+        }
+      }
+    }
+
+    #pwaInstallBar {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      z-index: 9990;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px 8px 14px;
+      border-radius: 999px;
+      background: rgba(17, 17, 19, 0.94);
+      border: 1px solid rgba(167, 139, 250, 0.34);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      color: #f4f4f5;
+      font-size: 13px;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    #pwaInstallBar.visible {
+      display: inline-flex;
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #pwaInstallBtn {
+      background: #8b5cf6;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    #pwaInstallBtn:hover {
+      background: #7c3aed;
+    }
+
+    #pwaDismissBtn {
+      background: transparent;
+      border: none;
+      color: #a1a1aa;
+      font-size: 16px;
+      line-height: 1;
+      padding: 4px 6px;
+      cursor: pointer;
+    }
+
+    #pwaDismissBtn:hover {
+      color: #f4f4f5;
+    }
+  </style>
+
+  <div id="pwaInstallBar" role="region" aria-label="ติดตั้งแอป Lock In Timer">
+    <span>ติดตั้ง Lock In เป็นแอป</span>
+    <button id="pwaInstallBtn" type="button">ติดตั้ง</button>
+    <button id="pwaDismissBtn" type="button" aria-label="ปิด">&times;</button>
+  </div>
+
+  <script>
+    (() => {
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      let deferredPrompt = null;
+      const bar = document.getElementById('pwaInstallBar');
+      const installBtn = document.getElementById('pwaInstallBtn');
+      const dismissBtn = document.getElementById('pwaDismissBtn');
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        try {
+          if (sessionStorage.getItem('lockin_pwa_dismissed') === '1') return;
+        } catch {}
+        bar.classList.add('visible');
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        bar.classList.remove('visible');
+        deferredPrompt.prompt();
+        try {
+          await deferredPrompt.userChoice;
+        } catch {}
+        deferredPrompt = null;
+      });
+
+      dismissBtn.addEventListener('click', () => {
+        bar.classList.remove('visible');
+        try { sessionStorage.setItem('lockin_pwa_dismissed', '1'); } catch {}
+      });
+
+      window.addEventListener('appinstalled', () => {
+        bar.classList.remove('visible');
+        deferredPrompt = null;
+        if (window.app && typeof window.app.showSystemToast === 'function') {
+          window.app.showSystemToast('ติดตั้งแอปสำเร็จ', 'เปิด Lock In Timer จากหน้าจอหลักได้ทันที');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
